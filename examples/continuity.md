@@ -61,4 +61,4 @@ Use `memory_recall` to look up the decision, and `memory_history` with the origi
 
 If evidence is missing, contradictory or from a different scope, pause and resolve it before editing. A useful next test writes two records, one containing a newline, and checks that two physical lines decode to the original objects.
 
-[Run the write, correction and recall steps with an SDK](README.md) · [Back to HMG](../README.md)
+[Explore the SDK and adapter examples](README.md) · [Back to HMG](../README.md)

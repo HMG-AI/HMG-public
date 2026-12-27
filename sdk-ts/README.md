@@ -1,12 +1,12 @@
 # HMG for TypeScript
 
-[Source](src/index.ts) · [Runnable example](../examples/quickstart.ts) · [HTTP contract](../openapi/hmg-server.yaml) · [npm](https://www.npmjs.com/package/@hmg_ai/sdk-ts)
+[Source](src/index.ts) · [Read a decision](#read-a-decision) · [HTTP contract](../openapi/hmg-server.yaml) · [npm](https://www.npmjs.com/package/@hmg_ai/sdk-ts)
 
 Use `HMGClient` from a runtime with built-in `fetch`. The source version in [package.json](package.json) and the package published to npm can differ.
 
 ## Install one version
 
-For a registry build use `npm install @hmg_ai/sdk-ts` and check the installed version with `npm ls @hmg_ai/sdk-ts`. To exercise this checkout directly, follow the [source example](../examples/README.md#typescript).
+For a registry build use `npm install @hmg_ai/sdk-ts` and check the installed version with `npm ls @hmg_ai/sdk-ts`. To build this checkout, run `npm ci` and `npm run build` from `sdk-ts/`.
 
 ## Read a decision
 
@@ -35,6 +35,6 @@ export async function recallExport(baseUrl: string, tenant: string) {
 | Update and inspect | `correct` · `govern` · `history` |
 | Inspect the store | `stats` · `graphExport` |
 
-Pass one object to `correct` with `target_atom`, `action` and `reason`. For a replacement, include `new_content` and the appropriate `context`. [See the complete correction](../examples/quickstart.ts). For handoffs, use the [MCP walkthrough](../examples/continuity.md).
+Pass one object to `correct` with `target_atom`, `action` and `reason`. For a replacement, include `new_content` and the appropriate `context`. For handoffs, use the [MCP walkthrough](../examples/continuity.md).
 
 [Apache-2.0](../LICENSE)

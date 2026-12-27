@@ -66,7 +66,7 @@ If the scope and configuration look right, run `hmg init --agent codex` and reop
 | Goal | Start here |
 | --- | --- |
 | Connect an MCP host | [Community tools](mcp/) · [JSON schemas](mcp/schemas/tools.json) · [Adapter examples](examples/agent-adapter/) |
-| Call the HTTP interface | [Python client](sdk-python/) · [TypeScript client](sdk-ts/) · [Runnable examples](examples/) · [OpenAPI](openapi/hmg-server.yaml) |
+| Call the HTTP interface | [Python client](sdk-python/) · [TypeScript client](sdk-ts/) · [Examples](examples/) · [OpenAPI](openapi/hmg-server.yaml) |
 | Implement compatible types | [Specification](spec/) · [Rust protocol](protocol/) · [Conformance tests](certification/) |
 | Explore an adapter | [Pi](pi-agent/) · [Hermes](adapters/templates/hermes/) · [OpenClaw](adapters/templates/openclaw/) · [VS Code](adapters/templates/vscode/) |
 | Inspect distribution details | [Public manifest](public-manifest.json) · [Release history](https://github.com/HMG-AI/HMG-public/releases) · [Provenance](release-provenance/) |

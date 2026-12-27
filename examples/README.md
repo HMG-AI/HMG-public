@@ -2,43 +2,23 @@
 
 [Install HMG](../README.md#quick-start) · [MCP tools](../mcp/) · [中文演练](continuity.zh-CN.md)
 
-The report importer switches from CSV to JSON Lines. The UTF-8 requirement still applies. Pick the path that matches what you need to test.
+A report importer switches from CSV to JSON Lines. The UTF-8 requirement still applies. Follow the decision through a correction and a handoff, or start with a read-only query from an SDK.
 
-| Path | What you can inspect |
+| Goal | Example |
 | --- | --- |
-| [Two sessions over MCP](continuity.md) | A correction, a handoff, the next brief and a branch control. |
-| [Python](quickstart.py) · [TypeScript](quickstart.ts) | Write a decision, correct its ID and print recalled records using the source clients. |
-| [Agent adapters](agent-adapter/) | A host configuration and a sample session. |
-| [Synthetic fixtures](synthetic-fixtures/sample-atoms.json) | Example data for an integration test. |
+| Resume work in a second session | [MCP walkthrough](continuity.md) with the JSON inputs, a pending test and a branch check |
+| Read the current decision over HTTP | [Python](../sdk-python/README.md#read-a-decision) · [TypeScript](../sdk-ts/README.md#read-a-decision) |
+| Configure a host | [Adapter examples](agent-adapter/) |
+| Inspect test data | [Synthetic memory records](synthetic-fixtures/sample-atoms.json) |
 
-## Before running an SDK example
+## Before testing
 
-**Both scripts write to a store.** Use a disposable HTTP instance with a tenant you are allowed to use. Replace `http://127.0.0.1:8080` and `demo-tenant` below with that instance's actual URL and tenant ID. The examples use workspace `demo`, repository `reports` and branch `feature/export`. Use a fresh store for each run.
+Use a disposable store for writes. Check the tenant, workspace, repository and branch. The client examples follow this checkout's SDK source. Registry releases can have different signatures. Supply the URL of your test instance explicitly.
 
-Run from the repository root. Each example uses this checkout's SDK. Registry versions can differ.
+## What to verify
 
-### Python
+Look for **JSON Lines using UTF-8** as the current requirement. CSV may still appear in history. The report exporter still needs a test for embedded newlines. Check the files and test output before declaring that work complete.
 
-Use Python 3.11 or newer in an activated virtual environment.
-
-```sh
-python -m pip install ./sdk-python
-python examples/quickstart.py http://127.0.0.1:8080 demo-tenant
-```
-
-### TypeScript
-
-Use Node.js with built-in `fetch` and a TypeScript compiler on your PATH. The compiler includes the client from `sdk-ts/src`.
-
-```sh
-tsc --target es2022 --module commonjs --strict --outDir dist examples/quickstart.ts
-node dist/examples/quickstart.js http://127.0.0.1:8080 demo-tenant
-```
-
-## Read the result
-
-Check which returned record states **JSON Lines using UTF-8**. The script prints records for inspection. A successful HTTP request alone cannot establish which decision is current. If the result is empty or ambiguous, check the store, scope, write receipt and correction history before making another write.
-
-The scripts do not modify an exporter or run its tests. For the next session's pending test, continue to [the handoff walkthrough](continuity.md#session-2--check-before-editing).
+If the result is missing or ambiguous, check the active store, scope and correction history before writing again.
 
 [Apache-2.0](../LICENSE)

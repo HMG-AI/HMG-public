@@ -1,6 +1,6 @@
 # HMG for Python
 
-[Source](hmg/__init__.py) · [Runnable example](../examples/quickstart.py) · [HTTP contract](../openapi/hmg-server.yaml) · [PyPI](https://pypi.org/project/hmg-sdk/)
+[Source](hmg/__init__.py) · [Read a decision](#read-a-decision) · [HTTP contract](../openapi/hmg-server.yaml) · [PyPI](https://pypi.org/project/hmg-sdk/)
 
 Use `HMGClient` to read and update decisions through an HMG HTTP endpoint. The client in this checkout requires **Python 3.11+**. Check [pyproject.toml](pyproject.toml) for the source version. The PyPI release can differ.
 
@@ -36,6 +36,6 @@ for atom in result.atoms:
 | Update and inspect | `correct` · `govern` · `history` |
 | Inspect the store | `stats` · `graph_export` |
 
-[Run a write and correction in a disposable store](../examples/README.md#python). For cross-session handoffs, use the [MCP walkthrough](../examples/continuity.md).
+Use a disposable store when testing writes or corrections. For cross-session handoffs, use the [MCP walkthrough](../examples/continuity.md).
 
 [Apache-2.0](../LICENSE)

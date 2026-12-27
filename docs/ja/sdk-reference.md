@@ -2,6 +2,7 @@
 sidebar_position: 3
 ---
 
+# SDK リファレンス
 
 ## 公開クライアント
 
@@ -16,7 +17,7 @@ sidebar_position: 3
 | `graph_export` | `graphExport` |
 | — | `bulkMemorize` |
 
-[Python · quickstart.py](https://github.com/HMG-AI/HMG-public/blob/main/examples/quickstart.py) · [TypeScript · quickstart.ts](https://github.com/HMG-AI/HMG-public/blob/main/examples/quickstart.ts) · [MCP](mcp-reference.md)
+[Python · HMGClient](https://github.com/HMG-AI/HMG-public/blob/main/sdk-python/README.md#read-a-decision) · [TypeScript · HMGClient](https://github.com/HMG-AI/HMG-public/blob/main/sdk-ts/README.md#read-a-decision) · [MCP](mcp-reference.md)
 
 ## 別バージョンとホストの参考資料
 

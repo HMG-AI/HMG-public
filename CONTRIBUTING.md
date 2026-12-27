@@ -55,7 +55,11 @@ This certifies that you wrote the code or have the right to submit it. By signin
 
 ### 4. Review
 
-All PRs require at least one review from a maintainer. Reviews typically happen within 2-3 business days.
+Every change to `main` goes through a pull request and the required public quality workflow. Resolve review discussions before merging. The repository uses rebase merges.
+
+A maintainer can merge a documentation-only pull request after those checks pass. This includes the project READMEs, this guide, the user guides and selected static artwork, the Markdown examples, and the MCP and SDK READMEs. A review request from CODEOWNERS may still appear on these changes.
+
+Keep executable examples in separate pull requests. Code and unlisted paths require team approval. Changes to `.github/`, `VERSION` or `public-manifest.json` require release-manager approval. A mixed pull request must meet all applicable requirements. See the [active branch rules](https://github.com/HMG-AI/HMG-public/rules/18812517) for the exact paths.
 
 ## Reporting Issues
 
@@ -106,7 +110,7 @@ mypy hmg/
 
 ### Documentation
 
-- Use **English** for all public documentation
+- Use English for the default README and follow the [translation guide](docs/README.md) for localized content
 - Keep sentences clear and concise
 - Use code examples generously
 - Link to related docs where appropriate

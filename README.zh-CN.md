@@ -66,7 +66,7 @@ hmg init --agent codex --dry-run
 | 目标 | 资料 |
 | --- | --- |
 | 集成 MCP 宿主 | [社区版工具](mcp/) · [JSON 定义](mcp/schemas/tools.json) · [适配器示例](examples/agent-adapter/) |
-| 调用 HTTP 接口 | [Python](sdk-python/) · [TypeScript](sdk-ts/) · [运行示例](examples/) · [OpenAPI](openapi/hmg-server.yaml) |
+| 调用 HTTP 接口 | [Python](sdk-python/) · [TypeScript](sdk-ts/) · [集成示例](examples/) · [OpenAPI](openapi/hmg-server.yaml) |
 | 实现兼容接口 | [规范](spec/) · [Rust 协议](protocol/) · [一致性测试](certification/) |
 | 查看适配方案 | [Pi](pi-agent/) · [Hermes](adapters/templates/hermes/) · [OpenClaw](adapters/templates/openclaw/) · [VS Code](adapters/templates/vscode/) |
 | 核对发行信息 | [公开清单](public-manifest.json) · [发行记录](https://github.com/HMG-AI/HMG-public/releases) · [来源凭证](release-provenance/) |
