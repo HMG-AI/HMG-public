@@ -4,35 +4,32 @@ slug: /catalog
 unlisted: true
 ---
 
-# HMG Guide (English · translated from the zh-CN authoritative source)
+# Türkçe HMG kılavuzu
 
-> The zh-CN docs directory is the authoritative source. This translation follows it.
+> İçindekiler ve hızlı başlangıç kılavuzu Türkçedir. Diğer bölümler İngilizcedir. Basitleştirilmiş Çince sürümü (zh-CN) esas alınır.
 
-## Navigation
+## İçindekiler
 
-**Guide**
+**Kılavuzlar**
 
-1. [Introduction](introduction.md)
-2. [Quick Start](quick-start.md)
-3. [Core Concepts](concepts.md)
-4. [Daily Usage Guide](daily-usage.md)
-5. [Best Practices](best-practices.md)
-6. [Integration](integration.md)
-7. [Troubleshooting](troubleshooting.md)
-8. [FAQ](faq.md)
-9. [Configuration](settings.md)
+1. [Giriş](introduction.md)
+2. [Hızlı başlangıç](quick-start.md)
+3. [Temel kavramlar](concepts.md)
+4. [Günlük kullanım](daily-usage.md)
+5. [Önerilen yöntemler](best-practices.md)
+6. [Entegrasyon](integration.md)
+7. [Sorun giderme](troubleshooting.md)
+8. [Sık sorulan sorular](faq.md)
+9. [Yapılandırma](settings.md)
 
-**Reference**
+**Başvuru kaynakları**
 
-1. [CLI Reference](cli-reference.md)
-2. [MCP Reference](mcp-reference.md)
-3. [SDK Reference](sdk-reference.md)
+1. [CLI başvuru kılavuzu](cli-reference.md)
+2. [MCP başvuru kılavuzu](mcp-reference.md)
+3. [SDK başvuru kılavuzu](sdk-reference.md)
 
-## Reading Paths
+## Nereden başlamalı?
 
-- First time with HMG → Introduction, Quick Start, Core Concepts
-- Installed and ready for daily use → Daily Usage Guide, Best Practices
-- Connecting an agent → Integration
-- Something went wrong → Troubleshooting
-- Configuration lookup → Configuration
-- Command / tool / API lookup → CLI Reference, MCP Reference, SDK Reference
+- HMG ile ilk adımlar → [Hızlı başlangıç](quick-start.md) → [Temel kavramlar](concepts.md)
+- Kurulumdan sonra → [Günlük kullanım](daily-usage.md) → [Önerilen yöntemler](best-practices.md)
+- Bir ajan bağlamak için → [Entegrasyon](integration.md) → [Sorun giderme](troubleshooting.md)

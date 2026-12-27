@@ -4,35 +4,32 @@ slug: /catalog
 unlisted: true
 ---
 
-# HMG Guide (English · translated from the zh-CN authoritative source)
+# HMG की हिंदी मार्गदर्शिका
 
-> The zh-CN docs directory is the authoritative source. This translation follows it.
+> विषय सूची और आरंभिक मार्गदर्शिका हिंदी में हैं। बाकी अध्याय अंग्रेज़ी में हैं। मूल दस्तावेज़ सरलीकृत चीनी (zh-CN) में है।
 
-## Navigation
+## विषय सूची
 
-**Guide**
+**मार्गदर्शिकाएँ**
 
-1. [Introduction](introduction.md)
-2. [Quick Start](quick-start.md)
-3. [Core Concepts](concepts.md)
-4. [Daily Usage Guide](daily-usage.md)
-5. [Best Practices](best-practices.md)
-6. [Integration](integration.md)
-7. [Troubleshooting](troubleshooting.md)
-8. [FAQ](faq.md)
-9. [Configuration](settings.md)
+1. [परिचय](introduction.md)
+2. [आरंभिक मार्गदर्शिका](quick-start.md)
+3. [मूल अवधारणाएँ](concepts.md)
+4. [रोज़मर्रा का उपयोग](daily-usage.md)
+5. [सुझाए गए तरीके](best-practices.md)
+6. [एकीकरण](integration.md)
+7. [समस्या निवारण](troubleshooting.md)
+8. [अक्सर पूछे जाने वाले सवाल](faq.md)
+9. [कॉन्फ़िगरेशन](settings.md)
 
-**Reference**
+**संदर्भ**
 
-1. [CLI Reference](cli-reference.md)
-2. [MCP Reference](mcp-reference.md)
-3. [SDK Reference](sdk-reference.md)
+1. [CLI संदर्भ](cli-reference.md)
+2. [MCP संदर्भ](mcp-reference.md)
+3. [SDK संदर्भ](sdk-reference.md)
 
-## Reading Paths
+## कहाँ से शुरू करें?
 
-- First time with HMG → Introduction, Quick Start, Core Concepts
-- Installed and ready for daily use → Daily Usage Guide, Best Practices
-- Connecting an agent → Integration
-- Something went wrong → Troubleshooting
-- Configuration lookup → Configuration
-- Command / tool / API lookup → CLI Reference, MCP Reference, SDK Reference
+- पहली बार HMG का उपयोग → [आरंभिक मार्गदर्शिका](quick-start.md) → [मूल अवधारणाएँ](concepts.md)
+- इंस्टॉल करने के बाद → [रोज़मर्रा का उपयोग](daily-usage.md) → [सुझाए गए तरीके](best-practices.md)
+- एजेंट जोड़ने के लिए → [एकीकरण](integration.md) → [समस्या निवारण](troubleshooting.md)

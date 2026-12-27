@@ -1,85 +1,24 @@
-# HMG Examples
+# HMG examples
 
-Integration quickstarts and synthetic data for HMG Community Edition.
+[Install HMG](../README.md#quick-start) · [MCP tools](../mcp/) · [中文演练](continuity.zh-CN.md)
 
-## Quickstarts
+A report importer switches from CSV to JSON Lines. The UTF-8 requirement still applies. Follow the decision through a correction and a handoff, or start with a read-only query from an SDK.
 
-| Language | File | Description |
-|---|---|---|
-| Python | [`quickstart.py`](quickstart.py) | Memorize, recall, correct, govern via Python SDK |
-| TypeScript | [`quickstart.ts`](quickstart.ts) | Memorize, recall, correct, govern via TypeScript SDK |
-| MCP (raw) | See [MCP Reference](../docs/en/mcp-reference.md) | Direct MCP tool calls |
-| HTTP (curl) | See [MCP Reference](../docs/en/mcp-reference.md) | REST API examples |
+| Goal | Example |
+| --- | --- |
+| Resume work in a second session | [MCP walkthrough](continuity.md) with the JSON inputs, a pending test and a branch check |
+| Read the current decision over HTTP | [Python](../sdk-python/README.md#read-a-decision) · [TypeScript](../sdk-ts/README.md#read-a-decision) |
+| Configure a host | [Adapter examples](agent-adapter/) |
+| Inspect test data | [Synthetic memory records](synthetic-fixtures/sample-atoms.json) |
 
-## Prerequisites
+## Before testing
 
-Start a local HMG daemon:
+Use a disposable store for writes. Check the tenant, workspace, repository and branch. The client examples follow this checkout's SDK source. Registry releases can have different signatures. Supply the URL of your test instance explicitly.
 
-```bash
-# Install HMG
-curl -L https://hmg1ai.com/releases/latest/download/install.sh | sh
+## What to verify
 
-# Start the daemon
-hmg daemon start
-```
+Look for **JSON Lines using UTF-8** as the current requirement. CSV may still appear in history. The report exporter still needs a test for embedded newlines. Check the files and test output before declaring that work complete.
 
-## Python
+If the result is missing or ambiguous, check the active store, scope and correction history before writing again.
 
-```bash
-pip install hmg-sdk
-python quickstart.py
-```
-
-```python
-from hmg import HMGClient
-
-client = HMGClient(base_url="http://localhost:8080")
-
-# Store a decision
-client.memorize(
-    content="We chose PostgreSQL for the main database",
-    source="architecture-review",
-)
-
-# Recall memories
-result = client.recall(query="database choice")
-for atom in result.atoms:
-    print(f"[{atom.score:.2f}] {atom.text}")
-```
-
-## TypeScript
-
-```bash
-npm install @hmg_ai/sdk-ts
-npx ts-node quickstart.ts
-```
-
-```typescript
-import { HMGClient } from "@hmg_ai/sdk-ts";
-
-const client = new HMGClient({ baseUrl: "http://localhost:8080" });
-
-await client.memorize({
-  content: "API uses JWT tokens with 24h expiry",
-  domain_pack_id: "software-engineering",
-});
-
-const result = await client.recall({ query: "authentication approach" });
-for (const atom of result.atoms) {
-  console.log(atom.text);
-}
-```
-
-## Synthetic Fixtures
-
-The [`synthetic-fixtures/`](synthetic-fixtures/) directory contains sample atom data for testing integrations. No real user data is included — all fixtures are synthetic.
-
-## More Resources
-
-- [Quick Start](../docs/en/quick-start.md) — full setup guide
-- [MCP Reference](../docs/en/mcp-reference.md) — all tools and endpoints
-- [Concepts](../docs/en/concepts.md) — memory atoms, correction, governance
-
-## License
-
-Apache-2.0
+[Apache-2.0](../LICENSE)

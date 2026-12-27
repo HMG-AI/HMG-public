@@ -2,131 +2,67 @@
 sidebar_position: 2
 ---
 
-# Quick Start
+# Bắt đầu nhanh
 
-## Installing HMG
+## Cài đặt HMG
 
-HMG ships as a standalone binary via an official installer. The installer detects your platform, installs to the default directory, and configures PATH.
+Khi cài mới, hãy tải tập lệnh cho hệ điều hành của bạn từ [trang phát hành chính thức](https://github.com/HMG-AI/HMG-public/releases/latest) vào một thư mục trống. Đọc nội dung trước khi chạy. Nếu bạn dùng bản tùy chỉnh, hãy kiểm tra xem bản công khai có thể ghi đè các thay đổi cục bộ hay không.
 
 ### macOS / Linux
 
 ```bash
-curl -fsSL https://github.com/HMG-AI/HMG-public/releases/latest/download/install.sh | sh
+sh ./install.sh
 ```
 
-### Windows
+### Windows PowerShell
 
 ```powershell
-irm https://github.com/HMG-AI/HMG-public/releases/latest/download/install.ps1 | iex
+.\install.ps1
 ```
 
-### Verify the installation
+## Kiểm tra bản cài đặt
+
+Trình cài đặt chuẩn bị môi trường chạy và khởi động dịch vụ nền. Trên Windows, hãy đợi mọi thao tác bị hoãn hoàn tất. Sau đó mở một cửa sổ dòng lệnh mới.
 
 ```bash
 hmg version
-# Expected output, e.g.: hmg 1.7.8-developer
-```
-
-### Upgrade
-
-```bash
-
-# Upgrade to the latest version (after installation)
-hmg update
-
-# To use a specific installer source
-hmg update --installer-url <installer URL>
-```
-
-### Uninstall
-
-Remove the install directory and clean up the PATH entry. Store data is not deleted automatically (your memories are kept); delete the store directory manually for a full cleanup.
-
-> Install failure? See [Install failure](troubleshooting.md#install-failure).
-
-## Login and plans (optional)
-
-Basic memory features work without login. To unlock developer-edition features and a higher memory capacity:
-
-1. **Upgrade your plan** in the user center on the HMG website
-2. Log in locally:
-
-```bash
-hmg login
-```
-
-Login requires network: HMG verifies your account with the remote service, identifies your plan, receives a signature, and unlocks the corresponding capabilities after local signature verification.
-
-- Login performs **no data migration**: local reads and writes always use your OS username as the tenant; the account is only used for identity mapping in cloud scenarios
-- Logging out or switching accounts only affects the cloud-side identity — local memories are untouched
-
-## Starting HMG locally
-
-After installation, let HMG prepare the local runtime. `setup` handles the daemon, the embedding model, and the components needed to run locally.
-
-### Prepare the runtime
-
-```bash
-# Preview what setup will do
-hmg setup --dry-run
-
-# Actually prepare the local runtime
-hmg setup
-```
-
-### Confirm it started
-
-```bash
 hmg doctor
+hmg daemon status
 ```
 
-`doctor` checks the core, store, integrations, and runtime state. On a fresh install it usually reports some agents as not integrated yet — that is normal.
+Nếu quá trình thiết lập chưa hoàn tất, hãy xem trước các thay đổi bằng `hmg setup --dry-run`. Chỉ chạy `hmg setup` khi cần sửa lỗi cài đặt, rồi kiểm tra lại.
 
-### Connect an agent
+[Khắc phục sự cố](troubleshooting.md#install-failure)
 
-If you want Codex, Cursor, or Claude Code to manage memory automatically in daily conversations:
+## Kết nối tác tử
+
+Trong thư mục dự án, dùng `hmg init --agent codex --dry-run` để xem trước thay đổi. Nếu dùng Codex và đồng ý với các thay đổi đó, hãy chạy `hmg init --agent codex` để áp dụng. Mức độ tự động hóa tùy thuộc vào tác tử và cấu hình.
+
+[Tích hợp](integration.md)
+
+## Sửa một quyết định
+
+Hãy dùng một dự án thử nghiệm riêng. Các lệnh này lưu một bản ghi thực sự. Ghi lại ID do lệnh đầu tiên trả về và kiểm tra xem kết quả tìm kiếm có quyết định dùng CSV hay không.
 
 ```bash
-hmg init --agent codex --dry-run
+hmg memorize "Dữ liệu được xuất dưới dạng CSV với mã hóa UTF-8." --source quick-start
+hmg recall "Chúng ta xuất dữ liệu theo định dạng nào?"
 ```
 
-Then run `hmg init --agent <agent-id>` for the agents you actually use. See [Integration](integration.md) for details.
+Thay `ATOM_ID` bằng ID của bản ghi thử nghiệm. Chạy truy vấn cuối trong một phiên mới trên cùng dự án và nhánh Git. Kiểm tra xem định dạng hiện tại đã chuyển sang JSON Lines và mã hóa vẫn là UTF-8 hay chưa.
+
+```bash
+hmg correct ATOM_ID --action replace --reason "Công cụ nhập đọc một đối tượng JSON trên mỗi dòng" --new-content "Dữ liệu được xuất dưới dạng JSON Lines với mã hóa UTF-8."
+```
+
+```bash
+hmg recall "Chúng ta xuất dữ liệu theo định dạng nào?"
+```
+
+## Tài khoản và bảo trì
+
+Các tính năng cơ bản không yêu cầu đăng nhập. `hmg login` xác minh tài khoản qua mạng. `hmg update` bắt đầu cập nhật lên bản công khai. Hãy sao lưu dữ liệu trước. Để gỡ cài đặt, xóa thư mục chương trình và mục tương ứng trong `PATH`. Dữ liệu cục bộ được lưu riêng và vẫn còn sau khi gỡ.
 
 ---
 
-## Write, recall, correct
-
-HMG memory operations come down to three core commands: write, recall, correct. Let's walk through a simple example.
-
-### 1. Write a memory
-
-```bash
-hmg memorize "This project uses SQLite for the local cache; Redis is not introduced because we are offline-first" --source quick-start
-```
-
-A single self-contained sentence is enough: no `decision:` style prefix needed — HMG infers certainty, polarity, and other metadata automatically. The output returns an atom id (the memory's unique identifier) like `atom-xxxx`. Keep it — you'll need it in the next step.
-
-### 2. Recall memories
-
-```bash
-hmg recall "what do we use for the local cache"
-```
-
-If the "SQLite cache" you just wrote shows up, the write-and-recall pipeline works.
-
-### 3. Correct a memory
-
-When an old memory turns out wrong or outdated, correct it with `correct` instead of appending a new one:
-
-```bash
-# Replace the content of the memory you just wrote
-hmg correct atom-xxxx --action replace --reason "switched to LevelDB" --new-content "This project uses LevelDB for the local cache; Redis is not introduced because we are offline-first"
-```
-
-`hmg recall "what do we use for the local cache"` now returns the updated content.
-
-> Once an agent is integrated, the agent performs these three steps automatically at the right moments — no manual work needed. See [Integration](integration.md).
-
----
-
-Next: [Daily Usage Guide](daily-usage.md)
+Bước tiếp theo → [Sử dụng hằng ngày](daily-usage.md)

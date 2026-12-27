@@ -4,35 +4,32 @@ slug: /catalog
 unlisted: true
 ---
 
-# HMG Guide (English · translated from the zh-CN authoritative source)
+# دليل HMG بالعربية
 
-> The zh-CN docs directory is the authoritative source. This translation follows it.
+> يتوفر الفهرس ودليل البدء السريع بالعربية. بقية الفصول بالإنجليزية. النسخة المرجعية مكتوبة بالصينية المبسطة (zh-CN).
 
-## Navigation
+## الفهرس
 
-**Guide**
+**الأدلة**
 
-1. [Introduction](introduction.md)
-2. [Quick Start](quick-start.md)
-3. [Core Concepts](concepts.md)
-4. [Daily Usage Guide](daily-usage.md)
-5. [Best Practices](best-practices.md)
-6. [Integration](integration.md)
-7. [Troubleshooting](troubleshooting.md)
-8. [FAQ](faq.md)
-9. [Configuration](settings.md)
+1. [مقدمة](introduction.md)
+2. [البدء السريع](quick-start.md)
+3. [المفاهيم الأساسية](concepts.md)
+4. [الاستخدام اليومي](daily-usage.md)
+5. [أفضل الممارسات](best-practices.md)
+6. [التكامل](integration.md)
+7. [استكشاف الأخطاء وإصلاحها](troubleshooting.md)
+8. [الأسئلة الشائعة](faq.md)
+9. [الإعدادات](settings.md)
 
-**Reference**
+**المراجع**
 
-1. [CLI Reference](cli-reference.md)
-2. [MCP Reference](mcp-reference.md)
-3. [SDK Reference](sdk-reference.md)
+1. [مرجع CLI](cli-reference.md)
+2. [مرجع MCP](mcp-reference.md)
+3. [مرجع SDK](sdk-reference.md)
 
-## Reading Paths
+## من أين أبدأ؟
 
-- First time with HMG → Introduction, Quick Start, Core Concepts
-- Installed and ready for daily use → Daily Usage Guide, Best Practices
-- Connecting an agent → Integration
-- Something went wrong → Troubleshooting
-- Configuration lookup → Configuration
-- Command / tool / API lookup → CLI Reference, MCP Reference, SDK Reference
+- للتعرّف على HMG ← [البدء السريع](quick-start.md) ← [المفاهيم الأساسية](concepts.md)
+- بعد التثبيت ← [الاستخدام اليومي](daily-usage.md) ← [أفضل الممارسات](best-practices.md)
+- لربط وكيل ← [التكامل](integration.md) ← [استكشاف الأخطاء وإصلاحها](troubleshooting.md)

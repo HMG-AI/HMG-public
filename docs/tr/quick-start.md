@@ -2,131 +2,67 @@
 sidebar_position: 2
 ---
 
-# Quick Start
+# Hızlı başlangıç
 
-## Installing HMG
+## HMG kurulumu
 
-HMG ships as a standalone binary via an official installer. The installer detects your platform, installs to the default directory, and configures PATH.
+İlk kurulum için [resmî sürümler](https://github.com/HMG-AI/HMG-public/releases/latest) sayfasından sisteminize uygun betiği boş bir klasöre indirin. Çalıştırmadan önce içeriğini inceleyin. Özel bir derleme kullanıyorsanız herkese açık sürümün yerel değişikliklerinizin üzerine yazıp yazmayacağını önce kontrol edin.
 
 ### macOS / Linux
 
 ```bash
-curl -fsSL https://github.com/HMG-AI/HMG-public/releases/latest/download/install.sh | sh
+sh ./install.sh
 ```
 
-### Windows
+### Windows PowerShell
 
 ```powershell
-irm https://github.com/HMG-AI/HMG-public/releases/latest/download/install.ps1 | iex
+.\install.ps1
 ```
 
-### Verify the installation
+## Kurulumu doğrulama
+
+Kurulum betiği çalışma ortamını hazırlar ve arka plan hizmetini başlatır. Windows’ta ertelenen işlemlerin de tamamlanmasını bekleyin. Ardından yeni bir terminal açın.
 
 ```bash
 hmg version
-# Expected output, e.g.: hmg 1.7.8-developer
-```
-
-### Upgrade
-
-```bash
-
-# Upgrade to the latest version (after installation)
-hmg update
-
-# To use a specific installer source
-hmg update --installer-url <installer URL>
-```
-
-### Uninstall
-
-Remove the install directory and clean up the PATH entry. Store data is not deleted automatically (your memories are kept); delete the store directory manually for a full cleanup.
-
-> Install failure? See [Install failure](troubleshooting.md#install-failure).
-
-## Login and plans (optional)
-
-Basic memory features work without login. To unlock developer-edition features and a higher memory capacity:
-
-1. **Upgrade your plan** in the user center on the HMG website
-2. Log in locally:
-
-```bash
-hmg login
-```
-
-Login requires network: HMG verifies your account with the remote service, identifies your plan, receives a signature, and unlocks the corresponding capabilities after local signature verification.
-
-- Login performs **no data migration**: local reads and writes always use your OS username as the tenant; the account is only used for identity mapping in cloud scenarios
-- Logging out or switching accounts only affects the cloud-side identity — local memories are untouched
-
-## Starting HMG locally
-
-After installation, let HMG prepare the local runtime. `setup` handles the daemon, the embedding model, and the components needed to run locally.
-
-### Prepare the runtime
-
-```bash
-# Preview what setup will do
-hmg setup --dry-run
-
-# Actually prepare the local runtime
-hmg setup
-```
-
-### Confirm it started
-
-```bash
 hmg doctor
+hmg daemon status
 ```
 
-`doctor` checks the core, store, integrations, and runtime state. On a fresh install it usually reports some agents as not integrated yet — that is normal.
+Kurulum yarım kaldıysa `hmg setup --dry-run` ile planlanan değişiklikleri inceleyin. Yalnızca onarım gerekiyorsa `hmg setup` komutunu çalıştırıp kontrolleri tekrarlayın.
 
-### Connect an agent
+[Sorun giderme](troubleshooting.md#install-failure)
 
-If you want Codex, Cursor, or Claude Code to manage memory automatically in daily conversations:
+## Ajan bağlama
+
+Proje klasöründe `hmg init --agent codex --dry-run` ile değişiklikleri önizleyin. Codex kullanıyorsanız ve değişiklikleri onaylıyorsanız `hmg init --agent codex` ile uygulayın. Hangi adımların otomatik gerçekleşeceği ajana ve ayarlarına bağlıdır.
+
+[Entegrasyon](integration.md)
+
+## Bir kararı düzeltme
+
+Ayrı bir deneme projesi kullanın. Bu komutlar kalıcı bir kayıt oluşturur. İlk komutun döndürdüğü kimliği saklayın ve arama sonuçlarında CSV kararını kontrol edin.
 
 ```bash
-hmg init --agent codex --dry-run
+hmg memorize "Verileri UTF-8 kodlamasıyla CSV olarak dışa aktarıyoruz." --source quick-start
+hmg recall "Dışa aktarma biçimimiz nedir?"
 ```
 
-Then run `hmg init --agent <agent-id>` for the agents you actually use. See [Integration](integration.md) for details.
+`ATOM_ID` yerine deneme kaydının kimliğini yazın. Son sorguyu aynı projede ve aynı Git dalında yeni bir oturum açarak çalıştırın. Güncel biçimin JSON Lines olduğunu ve UTF-8 kodlamasının korunduğunu doğrulayın.
+
+```bash
+hmg correct ATOM_ID --action replace --reason "İçe aktarma aracı her satırda bir JSON nesnesi okuyor" --new-content "Verileri UTF-8 kodlamasıyla JSON Lines olarak dışa aktarıyoruz."
+```
+
+```bash
+hmg recall "Dışa aktarma biçimimiz nedir?"
+```
+
+## Hesap ve bakım
+
+Temel işlevler için oturum açmanız gerekmez. `hmg login` hesabınızı çevrimiçi doğrular. `hmg update` herkese açık sürüme güncellemeyi başlatır. Önce verilerinizi yedekleyin. HMG’yi kaldırmak için kurulum klasörünü ve `PATH` içindeki ilgili girdiyi silin. Ayrı tutulan yerel veriler korunur.
 
 ---
 
-## Write, recall, correct
-
-HMG memory operations come down to three core commands: write, recall, correct. Let's walk through a simple example.
-
-### 1. Write a memory
-
-```bash
-hmg memorize "This project uses SQLite for the local cache; Redis is not introduced because we are offline-first" --source quick-start
-```
-
-A single self-contained sentence is enough: no `decision:` style prefix needed — HMG infers certainty, polarity, and other metadata automatically. The output returns an atom id (the memory's unique identifier) like `atom-xxxx`. Keep it — you'll need it in the next step.
-
-### 2. Recall memories
-
-```bash
-hmg recall "what do we use for the local cache"
-```
-
-If the "SQLite cache" you just wrote shows up, the write-and-recall pipeline works.
-
-### 3. Correct a memory
-
-When an old memory turns out wrong or outdated, correct it with `correct` instead of appending a new one:
-
-```bash
-# Replace the content of the memory you just wrote
-hmg correct atom-xxxx --action replace --reason "switched to LevelDB" --new-content "This project uses LevelDB for the local cache; Redis is not introduced because we are offline-first"
-```
-
-`hmg recall "what do we use for the local cache"` now returns the updated content.
-
-> Once an agent is integrated, the agent performs these three steps automatically at the right moments — no manual work needed. See [Integration](integration.md).
-
----
-
-Next: [Daily Usage Guide](daily-usage.md)
+Sonraki adım → [Günlük kullanım](daily-usage.md)

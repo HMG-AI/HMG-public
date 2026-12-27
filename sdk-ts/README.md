@@ -1,95 +1,40 @@
-# @hmg_ai/sdk-ts
+# HMG for TypeScript
 
-<p>
-  <img src="https://img.shields.io/badge/version-1.7.8-blue.svg" alt="Version">
-  <img src="https://img.shields.io/badge/license-Apache--2.0-green.svg" alt="License">
-  <img src="https://img.shields.io/badge/platform-Node.js%2018%2B-blue.svg" alt="Platform">
-</p>
+[Source](src/index.ts) · [Read a decision](#read-a-decision) · [HTTP contract](../openapi/hmg-server.yaml) · [npm](https://www.npmjs.com/package/@hmg_ai/sdk-ts)
 
-TypeScript SDK for the HMG agent memory system.
+Use `HMGClient` from a runtime with built-in `fetch`. The source version in [package.json](package.json) and the package published to npm can differ.
 
-## Install
+## Install one version
 
-```bash
-npm install @hmg_ai/sdk-ts
-```
+For a registry build use `npm install @hmg_ai/sdk-ts` and check the installed version with `npm ls @hmg_ai/sdk-ts`. To build this checkout, run `npm ci` and `npm run build` from `sdk-ts/`.
 
-## Quick Start
+## Read a decision
+
+Supply the authorized HTTP endpoint and tenant ID at runtime. Substitute your workspace, repository and branch for the demo values. The request types below follow this checkout.
 
 ```typescript
-import { HMGClient } from "@hmg_ai/sdk-ts";
+import { HMGClient, codingAgentScope } from "@hmg_ai/sdk-ts";
 
-const client = new HMGClient({ baseUrl: "http://localhost:8080" });
-
-// Store a decision
-await client.memorize({
-  content: "We chose PostgreSQL for the main database",
-  source: "architecture-review",
-  modality: "text",
-});
-
-// Recall it later
-const result = await client.recall({ query: "database choice" });
-for (const atom of result.atoms) {
-  console.log(`[${atom.score}] ${atom.text}`);
-}
-
-// Correct when it changes
-await client.correct(atom.id, {
-  action: "replace",
-  reason: "Migrated to CockroachDB",
-  newContent: "We migrated to CockroachDB for horizontal scale",
-});
-```
-
-## API Surface
-
-| Method | Description |
-|---|---|
-| `client.memorize(options)` | Store a memory atom |
-| `client.recall(options)` | Recall memories by query |
-| `client.correct(atomId, options)` | Correct a memory atom |
-| `client.govern(atomId, options)` | Govern a memory atom's visibility |
-| `client.handoff(summary)` | Store a cross-session handoff |
-| `client.agentBrief(options)` | Get session-start context |
-| `client.history(atomId)` | Get correction/governance history |
-| `client.stats()` | Get memory store statistics |
-
-## Types
-
-```typescript
-interface HMGClientOptions {
-  baseUrl?: string;  // default: http://localhost:8080
-  apiKey?: string;   // for Enterprise
-}
-
-interface MemorizeOptions {
-  content: string;
-  source?: string;
-  modality?: "text" | "code" | "dialogue" | "observation";
-  context?: MemoryContext;
-}
-
-interface RecallOptions {
-  query: string;
-  maxResults?: number;
-  outputFormat?: "yaml" | "json" | "markdown";
-  context?: MemoryContext;
-}
-
-interface MemoryContext {
-  tenant_id?: string;
-  workspace?: string;
-  repository?: string;
-  branch?: string;
+export async function recallExport(baseUrl: string, tenant: string) {
+  const client = new HMGClient({ baseUrl });
+  const scope = codingAgentScope(tenant, "demo", "reports", "feature/export");
+  const result = await client.recall({
+    query: "How should we export reports?",
+    context: { scope },
+  });
+  if (result.error) throw new Error(result.error);
+  return result.atoms.map(({ id, text }) => ({ id, text }));
 }
 ```
 
-## Requirements
+## Choose a method
 
-- Node.js 18+
-- HMG daemon running (`hmg daemon start`)
+| Intent | TypeScript client |
+| --- | --- |
+| Save and retrieve | `memorize` · `bulkMemorize` · `recall` · `recallView` |
+| Update and inspect | `correct` · `govern` · `history` |
+| Inspect the store | `stats` · `graphExport` |
 
-## License
+Pass one object to `correct` with `target_atom`, `action` and `reason`. For a replacement, include `new_content` and the appropriate `context`. For handoffs, use the [MCP walkthrough](../examples/continuity.md).
 
-Apache-2.0
+[Apache-2.0](../LICENSE)

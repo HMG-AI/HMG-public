@@ -4,35 +4,32 @@ slug: /catalog
 unlisted: true
 ---
 
-# HMG Guide (English · translated from the zh-CN authoritative source)
+# Guia do HMG em português do Brasil
 
-> The zh-CN docs directory is the authoritative source. This translation follows it.
+> O sumário e o guia de início rápido estão em português do Brasil. Os demais capítulos estão em inglês. O texto de referência é a versão em chinês simplificado (zh-CN).
 
-## Navigation
+## Sumário
 
-**Guide**
+**Guias**
 
-1. [Introduction](introduction.md)
-2. [Quick Start](quick-start.md)
-3. [Core Concepts](concepts.md)
-4. [Daily Usage Guide](daily-usage.md)
-5. [Best Practices](best-practices.md)
-6. [Integration](integration.md)
-7. [Troubleshooting](troubleshooting.md)
-8. [FAQ](faq.md)
-9. [Configuration](settings.md)
+1. [Introdução](introduction.md)
+2. [Início rápido](quick-start.md)
+3. [Conceitos básicos](concepts.md)
+4. [Uso diário](daily-usage.md)
+5. [Boas práticas](best-practices.md)
+6. [Integração](integration.md)
+7. [Solução de problemas](troubleshooting.md)
+8. [Perguntas frequentes](faq.md)
+9. [Configuração](settings.md)
 
-**Reference**
+**Referência**
 
-1. [CLI Reference](cli-reference.md)
-2. [MCP Reference](mcp-reference.md)
-3. [SDK Reference](sdk-reference.md)
+1. [Referência da CLI](cli-reference.md)
+2. [Referência do MCP](mcp-reference.md)
+3. [Referência do SDK](sdk-reference.md)
 
-## Reading Paths
+## Por onde começar?
 
-- First time with HMG → Introduction, Quick Start, Core Concepts
-- Installed and ready for daily use → Daily Usage Guide, Best Practices
-- Connecting an agent → Integration
-- Something went wrong → Troubleshooting
-- Configuration lookup → Configuration
-- Command / tool / API lookup → CLI Reference, MCP Reference, SDK Reference
+- Primeiro contato com o HMG → [Início rápido](quick-start.md) → [Conceitos básicos](concepts.md)
+- Após a instalação → [Uso diário](daily-usage.md) → [Boas práticas](best-practices.md)
+- Para conectar um agente → [Integração](integration.md) → [Solução de problemas](troubleshooting.md)
