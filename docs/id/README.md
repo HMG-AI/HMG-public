@@ -4,35 +4,32 @@ slug: /catalog
 unlisted: true
 ---
 
-# HMG Guide (English · translated from the zh-CN authoritative source)
+# Panduan HMG dalam bahasa Indonesia
 
-> The zh-CN docs directory is the authoritative source. This translation follows it.
+> Daftar isi dan panduan mulai cepat tersedia dalam bahasa Indonesia. Bab lainnya masih dalam bahasa Inggris. Acuan utama adalah versi bahasa Mandarin dengan aksara sederhana (zh-CN).
 
-## Navigation
+## Daftar isi
 
-**Guide**
+**Panduan**
 
-1. [Introduction](introduction.md)
-2. [Quick Start](quick-start.md)
-3. [Core Concepts](concepts.md)
-4. [Daily Usage Guide](daily-usage.md)
-5. [Best Practices](best-practices.md)
-6. [Integration](integration.md)
-7. [Troubleshooting](troubleshooting.md)
-8. [FAQ](faq.md)
-9. [Configuration](settings.md)
+1. [Pengantar](introduction.md)
+2. [Panduan mulai cepat](quick-start.md)
+3. [Konsep dasar](concepts.md)
+4. [Penggunaan sehari-hari](daily-usage.md)
+5. [Praktik terbaik](best-practices.md)
+6. [Integrasi](integration.md)
+7. [Pemecahan masalah](troubleshooting.md)
+8. [Pertanyaan umum](faq.md)
+9. [Konfigurasi](settings.md)
 
-**Reference**
+**Referensi**
 
-1. [CLI Reference](cli-reference.md)
-2. [MCP Reference](mcp-reference.md)
-3. [SDK Reference](sdk-reference.md)
+1. [Referensi CLI](cli-reference.md)
+2. [Referensi MCP](mcp-reference.md)
+3. [Referensi SDK](sdk-reference.md)
 
-## Reading Paths
+## Mulai dari mana?
 
-- First time with HMG → Introduction, Quick Start, Core Concepts
-- Installed and ready for daily use → Daily Usage Guide, Best Practices
-- Connecting an agent → Integration
-- Something went wrong → Troubleshooting
-- Configuration lookup → Configuration
-- Command / tool / API lookup → CLI Reference, MCP Reference, SDK Reference
+- Baru mengenal HMG → [Panduan mulai cepat](quick-start.md) → [Konsep dasar](concepts.md)
+- HMG sudah terpasang → [Penggunaan sehari-hari](daily-usage.md) → [Praktik terbaik](best-practices.md)
+- Menghubungkan agen → [Integrasi](integration.md) → [Pemecahan masalah](troubleshooting.md)

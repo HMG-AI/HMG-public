@@ -4,7 +4,27 @@ sidebar_position: 3
 
 # SDK 参考
 
-HMG 公开包 SDK 提供 Python / TypeScript 客户端，接口与 [MCP 工具](mcp-reference.md) 同构，另加 `history` 和 `export` 两个 SDK 专属接口。HTTP 合同的最终真源是 `openapi/hmg-server.yaml`。
+## 公开客户端
+
+下表依据本仓库的客户端实现。安装包可能单独发布。请核对实际版本、端口和授权范围。将 `ScopeRef` 放在 `context.scope`。交接和开场摘要走 MCP 或宿主钩子。
+
+| [Python](https://github.com/HMG-AI/HMG-public/tree/main/sdk-python) | [TypeScript](https://github.com/HMG-AI/HMG-public/tree/main/sdk-ts) |
+| --- | --- |
+| `memorize` · `recall` | `memorize` · `recall` |
+| `recall_view` | `recallView` |
+| `correct` · `govern` | `correct` · `govern` |
+| `history` · `stats` | `history` · `stats` |
+| `graph_export` | `graphExport` |
+| — | `bulkMemorize` |
+
+[Python · HMGClient](https://github.com/HMG-AI/HMG-public/blob/main/sdk-python/README.md#read-a-decision) · [TypeScript · HMGClient](https://github.com/HMG-AI/HMG-public/blob/main/sdk-ts/README.md#read-a-decision) · [MCP](mcp-reference.md)
+
+## 其他版本与宿主接口资料
+
+> 以下资料保留早期接口、扩展工具与宿主响应示例。下文的 `handoff`、`export`、`scope` 和辅助类不代表当前客户端的可调用方法或参数。
+
+<details>
+<summary>其他版本与宿主接口资料</summary>
 
 ## SDK 分层
 
@@ -398,6 +418,8 @@ SDK 参考更新时必须同步核对：
 3. 公开导出包 `export/sdk-python`、`export/sdk-ts` 是否实现文档所写方法
 4. `tests/contracts.rs` 是否锁住关键字段
 5. 示例代码使用真实类名：公开包 `HMGClient`，源码级 `HmgClient`
+
+</details>
 
 ---
 

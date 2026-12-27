@@ -1,95 +1,34 @@
-# HMG MCP Tool Schemas
+# HMG over MCP
 
-<p>
-  <img src="https://img.shields.io/badge/tools-8-blue.svg" alt="Tools">
-  <img src="https://img.shields.io/badge/protocol-MCP-ff6f00.svg" alt="MCP">
-</p>
+[Back to HMG](../README.md) · [Tool schemas](schemas/tools.json) · [Two-session walkthrough](../examples/continuity.md) · [中文演练](../examples/continuity.zh-CN.md)
 
-MCP (Model Context Protocol) tool definitions for HMG memory operations.
+The Model Context Protocol (MCP) lets a host expose HMG operations to an agent. This page follows the eight Community tools in [tools.json](schemas/tools.json). Check the client's advertised tools before relying on any one of them. Some integrations deliver the opening brief through a session hook.
 
-## Community Edition Tools
+## Connect a host
 
-| Tool | Description |
-|---|---|
-| `memory_memorize` | Store a new memory atom |
-| `memory_recall` | Recall relevant memories by query |
-| `memory_correct` | Correct, negate, confirm, demote, or replace an atom |
-| `memory_govern` | Quarantine, seal, tombstone, or derive lesson |
-| `memory_history` | Inspect correction and governance history |
-| `memory_handoff` | Write a cross-session handoff summary |
-| `memory_agent_brief` | Get compact session-start context |
-| `memory_stats` | Get memory graph and index statistics |
+[Install the CLI](../README.md#quick-start), check `hmg doctor`, then preview the changes in your project. For example, run `hmg init --agent codex --dry-run`. To apply that integration, run `hmg init --agent codex` and restart the host.
 
-> Developer and Enterprise editions add observation management, secret/vault, and advanced tools.
+## Tool selection
 
-## Quick Start
+| Tool | Required arguments | Use it to |
+| --- | --- | --- |
+| `memory_agent_brief` | None | Open a session with a compact view of relevant work. |
+| `memory_recall` | `query` | Look up a specific decision or constraint. |
+| `memory_memorize` | `content` | Record a durable fact and keep the returned IDs. |
+| `memory_correct` | `target_atom`, `action`, `reason` | Update one decision. Include `new_content` for `replace`. |
+| `memory_history` | `atom_id` | Inspect changes to a record. |
+| `memory_govern` | `target_atom`, `action`, `reason` | Apply a permitted lifecycle action to a specific record. |
+| `memory_handoff` | `summary` | Record progress, checks, uncertainties and remaining work. |
+| `memory_stats` | None | Inspect aggregate counts and snapshot information. |
 
-```bash
-# Install HMG
-curl -L https://hmg1ai.com/releases/latest/download/install.sh | sh
+## Keep context explicit
 
-# Start the daemon
-hmg daemon start
+The schema permits `context` on memorize, recall, correct, govern, handoff and agent brief. Keep the tenant, workspace, repository and branch separate. If a host supplies verified context, use that scope. A caller cannot obtain access by supplying a different string.
 
-# Connect your agent
-hmg init --agent cursor
-```
+- For a correction, confirm the exact record ID. A replacement should include every constraint that still applies.
+- For a handoff, distinguish completed actions from plans. Inspect the acknowledgment before reporting success.
+- For a fresh session, compare the active branch and working files with the brief. If they disagree, investigate first.
 
-## Schema Format
+The [walkthrough](../examples/continuity.md) contains JSON arguments for two sessions. For HTTP clients, use the [SDK examples](../examples/) and their own request types.
 
-Tool schemas follow the MCP JSON Schema format. See [`schemas/tools.json`](schemas/tools.json).
-
-## Tool Details
-
-### `memory_memorize`
-
-Store durable information into HMG.
-
-**Parameters:**
-| Parameter | Type | Required | Description |
-|---|---|---|---|
-| `content` | string | ✅ | Text content to memorize |
-| `source` | string | Optional | Source attribution |
-| `modality` | string | Optional | `text`, `code`, `dialogue`, `observation` |
-| `context` | object | Optional | Scope fields (tenant, workspace, repo, branch) |
-
-### `memory_recall`
-
-Retrieve relevant memories by query.
-
-**Parameters:**
-| Parameter | Type | Required | Description |
-|---|---|---|---|
-| `query` | string | ✅ | Query or question |
-| `max_results` | number | Optional | Maximum results (default: 10) |
-| `response_profile` | string | Optional | `compact`, `summary`, `full`, `debug` |
-| `output_format` | string | Optional | `yaml`, `markdown`, `json` |
-| `context` | object | Optional | Scope fields for branch-aware recall |
-
-### `memory_correct`
-
-Correct, negate, confirm, demote, or replace an existing atom.
-
-**Parameters:**
-| Parameter | Type | Required | Description |
-|---|---|---|---|
-| `target_atom` | string | ✅ | Atom ULID to correct |
-| `action` | string | ✅ | `negate`, `confirm_actual`, `confirm_necessary`, `demote`, `replace` |
-| `reason` | string | ✅ | Correction reason |
-| `new_content` | string | Optional | Replacement text (for `replace` action) |
-
-### `memory_govern`
-
-Apply governance actions to sensitive, unsafe, or stale memory.
-
-**Parameters:**
-| Parameter | Type | Required | Description |
-|---|---|---|---|
-| `target_atom` | string | ✅ | Atom ULID to govern |
-| `action` | string | ✅ | `quarantine`, `seal`, `tombstone`, `derive_lesson` |
-| `reason` | string | ✅ | Governance reason |
-| `lesson_content` | string | Optional | Safe lesson text (for `derive_lesson`) |
-
-## License
-
-Apache-2.0
+[Apache-2.0](../LICENSE)

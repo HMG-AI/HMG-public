@@ -2,131 +2,67 @@
 sidebar_position: 2
 ---
 
-# Quick Start
+# Быстрый старт
 
-## Installing HMG
+## Установка HMG
 
-HMG ships as a standalone binary via an official installer. The installer detects your platform, installs to the default directory, and configures PATH.
+Для первой установки скачайте со [страницы официальных выпусков](https://github.com/HMG-AI/HMG-public/releases/latest) скрипт для своей системы в пустой каталог. Проверьте его содержимое перед запуском. Если у вас собственная сборка, выясните заранее, может ли публичная версия перезаписать ваши изменения.
 
 ### macOS / Linux
 
 ```bash
-curl -fsSL https://github.com/HMG-AI/HMG-public/releases/latest/download/install.sh | sh
+sh ./install.sh
 ```
 
-### Windows
+### Windows PowerShell
 
 ```powershell
-irm https://github.com/HMG-AI/HMG-public/releases/latest/download/install.ps1 | iex
+.\install.ps1
 ```
 
-### Verify the installation
+## Проверка установки
+
+Установщик готовит среду выполнения и запускает фоновую службу. В Windows дождитесь завершения всех отложенных операций. Затем откройте новый терминал.
 
 ```bash
 hmg version
-# Expected output, e.g.: hmg 1.7.8-developer
-```
-
-### Upgrade
-
-```bash
-
-# Upgrade to the latest version (after installation)
-hmg update
-
-# To use a specific installer source
-hmg update --installer-url <installer URL>
-```
-
-### Uninstall
-
-Remove the install directory and clean up the PATH entry. Store data is not deleted automatically (your memories are kept); delete the store directory manually for a full cleanup.
-
-> Install failure? See [Install failure](troubleshooting.md#install-failure).
-
-## Login and plans (optional)
-
-Basic memory features work without login. To unlock developer-edition features and a higher memory capacity:
-
-1. **Upgrade your plan** in the user center on the HMG website
-2. Log in locally:
-
-```bash
-hmg login
-```
-
-Login requires network: HMG verifies your account with the remote service, identifies your plan, receives a signature, and unlocks the corresponding capabilities after local signature verification.
-
-- Login performs **no data migration**: local reads and writes always use your OS username as the tenant; the account is only used for identity mapping in cloud scenarios
-- Logging out or switching accounts only affects the cloud-side identity — local memories are untouched
-
-## Starting HMG locally
-
-After installation, let HMG prepare the local runtime. `setup` handles the daemon, the embedding model, and the components needed to run locally.
-
-### Prepare the runtime
-
-```bash
-# Preview what setup will do
-hmg setup --dry-run
-
-# Actually prepare the local runtime
-hmg setup
-```
-
-### Confirm it started
-
-```bash
 hmg doctor
+hmg daemon status
 ```
 
-`doctor` checks the core, store, integrations, and runtime state. On a fresh install it usually reports some agents as not integrated yet — that is normal.
+Если настройка прервалась, посмотрите план изменений командой `hmg setup --dry-run`. Выполните `hmg setup`, только если требуется восстановление, и повторите проверку.
 
-### Connect an agent
+[Устранение неполадок](troubleshooting.md#install-failure)
 
-If you want Codex, Cursor, or Claude Code to manage memory automatically in daily conversations:
+## Подключение агента
+
+В каталоге проекта выполните `hmg init --agent codex --dry-run`, чтобы увидеть предстоящие изменения. Если вы используете Codex и согласны с изменениями, примените их командой `hmg init --agent codex`. Автоматизация зависит от агента и его настроек.
+
+[Интеграция](integration.md)
+
+## Исправление решения
+
+Выберите отдельный тестовый проект. Эти команды создают постоянную запись. Сохраните идентификатор, полученный после первой команды, и проверьте, что поиск находит решение об экспорте в CSV.
 
 ```bash
-hmg init --agent codex --dry-run
+hmg memorize "Экспортируем данные в CSV в кодировке UTF-8." --source quick-start
+hmg recall "Какой формат используется для экспорта?"
 ```
 
-Then run `hmg init --agent <agent-id>` for the agents you actually use. See [Integration](integration.md) for details.
+Замените `ATOM_ID` идентификатором тестовой записи. Последний запрос выполните в новом сеансе в том же проекте и той же ветке Git. Убедитесь, что текущий формат изменился на JSON Lines, а кодировка осталась UTF-8.
+
+```bash
+hmg correct ATOM_ID --action replace --reason "Импортёр читает по одному объекту JSON в строке" --new-content "Экспортируем данные в JSON Lines в кодировке UTF-8."
+```
+
+```bash
+hmg recall "Какой формат используется для экспорта?"
+```
+
+## Учётная запись и обслуживание
+
+Для базовых функций вход не требуется. Команда `hmg login` проверяет учётную запись через интернет. Команда `hmg update` запускает обновление до публичной версии. Сначала создайте резервную копию. Для удаления HMG удалите каталог программы и соответствующую запись из `PATH`. Локальные данные хранятся отдельно и сохранятся.
 
 ---
 
-## Write, recall, correct
-
-HMG memory operations come down to three core commands: write, recall, correct. Let's walk through a simple example.
-
-### 1. Write a memory
-
-```bash
-hmg memorize "This project uses SQLite for the local cache; Redis is not introduced because we are offline-first" --source quick-start
-```
-
-A single self-contained sentence is enough: no `decision:` style prefix needed — HMG infers certainty, polarity, and other metadata automatically. The output returns an atom id (the memory's unique identifier) like `atom-xxxx`. Keep it — you'll need it in the next step.
-
-### 2. Recall memories
-
-```bash
-hmg recall "what do we use for the local cache"
-```
-
-If the "SQLite cache" you just wrote shows up, the write-and-recall pipeline works.
-
-### 3. Correct a memory
-
-When an old memory turns out wrong or outdated, correct it with `correct` instead of appending a new one:
-
-```bash
-# Replace the content of the memory you just wrote
-hmg correct atom-xxxx --action replace --reason "switched to LevelDB" --new-content "This project uses LevelDB for the local cache; Redis is not introduced because we are offline-first"
-```
-
-`hmg recall "what do we use for the local cache"` now returns the updated content.
-
-> Once an agent is integrated, the agent performs these three steps automatically at the right moments — no manual work needed. See [Integration](integration.md).
-
----
-
-Next: [Daily Usage Guide](daily-usage.md)
+Дальше → [Повседневная работа](daily-usage.md)

@@ -1,65 +1,41 @@
-# hmg
+# HMG for Python
 
-<p>
-  <img src="https://img.shields.io/badge/version-1.7.8-blue.svg" alt="Version">
-  <img src="https://img.shields.io/badge/license-Apache--2.0-green.svg" alt="License">
-  <img src="https://img.shields.io/badge/python-3.9%2B-blue.svg" alt="Python">
-</p>
+[Source](hmg/__init__.py) · [Read a decision](#read-a-decision) · [HTTP contract](../openapi/hmg-server.yaml) · [PyPI](https://pypi.org/project/hmg-sdk/)
 
-Python SDK for the HMG agent memory system.
+Use `HMGClient` to read and update decisions through an HMG HTTP endpoint. The client in this checkout requires **Python 3.11+**. Check [pyproject.toml](pyproject.toml) for the source version. The PyPI release can differ.
 
-## Install
+## Install one version
 
-```bash
-pip install hmg-sdk
-```
+In an active virtual environment, run `python -m pip install ./sdk-python` from the repository root for this source tree. For the registry build, use `python -m pip install hmg-sdk` and check its installed version with `python -m pip show hmg-sdk`.
 
-## Quick Start
+## Read a decision
+
+Set `HMG_URL` to your authorized HTTP endpoint and `HMG_TENANT` to your tenant ID. Substitute your workspace, repository and branch for the demo values.
 
 ```python
-from hmg import HMGClient
+import os
+from hmg import HMGClient, MemoryContext, ScopeRef
 
-client = HMGClient(base_url="http://localhost:8080")
-
-# Store a decision
-client.memorize(
-    content="We chose PostgreSQL for the main database",
-    source="architecture-review",
-    modality="text",
+client = HMGClient(base_url=os.environ["HMG_URL"])
+scope = ScopeRef.coding_agent(os.environ["HMG_TENANT"], "demo", "reports", "feature/export")
+result = client.recall(
+    query="How should we export reports?",
+    context=MemoryContext(scope=scope),
 )
-
-# Recall it later
-result = client.recall(query="database choice")
+if result.error:
+    raise RuntimeError(result.error)
 for atom in result.atoms:
-    print(f"[{atom.score:.2f}] {atom.text}")
-
-# Correct when it changes
-client.correct(
-    atom_id=atom.id,
-    action="replace",
-    reason="Migrated to CockroachDB",
-    new_content="We migrated to CockroachDB for horizontal scale",
-)
+    print(atom.id, atom.text)
 ```
 
-## API Surface
+## Choose a method
 
-| Method | Description |
-|---|---|
-| `client.memorize(...)` | Store a memory atom |
-| `client.recall(...)` | Recall memories by query |
-| `client.correct(...)` | Correct a memory atom |
-| `client.govern(...)` | Govern a memory atom's visibility |
-| `client.handoff(...)` | Store a cross-session handoff |
-| `client.agent_brief(...)` | Get session-start context |
-| `client.history(...)` | Get correction/governance history |
-| `client.stats()` | Get memory store statistics |
+| Intent | Python client |
+| --- | --- |
+| Save and retrieve | `memorize` · `recall` · `recall_view` |
+| Update and inspect | `correct` · `govern` · `history` |
+| Inspect the store | `stats` · `graph_export` |
 
-## Requirements
+Use a disposable store when testing writes or corrections. For cross-session handoffs, use the [MCP walkthrough](../examples/continuity.md).
 
-- Python 3.9+
-- HMG daemon running (`hmg daemon start`)
-
-## License
-
-Apache-2.0
+[Apache-2.0](../LICENSE)

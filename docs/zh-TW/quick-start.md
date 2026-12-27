@@ -6,127 +6,74 @@ sidebar_position: 2
 
 ## 安裝 HMG
 
-HMG 以獨立二進位制分發，透過官方安裝器安裝。安裝器會自動檢測平臺、安裝到預設目錄並配置 PATH。
+首次安裝時，請從[官方發行頁面](https://github.com/HMG-AI/HMG-public/releases/latest)下載適用於作業系統的指令碼，存到空白資料夾。先檢閱指令碼，再從該資料夾執行。若已使用內部建置或客製化版本，請先核對版本、備份記憶庫與設定。公開安裝程式可能會覆寫本機變更。
 
-### macOS / Linux 安裝
+### macOS / Linux
 
 ```bash
-curl -fsSL https://github.com/HMG-AI/HMG-public/releases/latest/download/install.sh | sh
+sh ./install.sh
 ```
 
-### Windows 安裝
+### Windows PowerShell
 
 ```powershell
-irm https://github.com/HMG-AI/HMG-public/releases/latest/download/install.ps1 | iex
+.\install.ps1
 ```
 
-### 驗證安裝
+手動下載 CLI 壓縮檔時，請依作業系統和處理器架構選擇檔案，並使用同一版本的 `SHA256SUMS.txt` 核對壓縮檔的 SHA-256。該檔案列出的是 CLI 壓縮檔的雜湊值，安裝指令碼需另行驗證。
+
+## 驗證安裝
+
+官方安裝程式會偵測平台、設定 `PATH`、準備執行環境並啟動背景服務。Windows 若提示延後切換，請等到切換完成。接著在測試專案中開啟新的終端機。
 
 ```bash
 hmg version
-# 預期輸出類似: hmg 1.7.8-developer
-```
-
-### 升級
-
-```bash
-
-# 升級到最新版（已安裝後用此命令）
-hmg update
-
-# 如需指定安裝源, 可指定 installer-url
-hmg update --installer-url <官方安裝包URL>
-```
-
-### 解除安裝
-
-解除安裝請刪除安裝目錄並清理 PATH 中的條目。store 資料不會自動刪除（保留你的記憶），如需徹底清理，手動刪除 store 目錄。
-
-> 安裝失敗？見 [安裝失敗](troubleshooting.md#install-failure)。
-
-## 登入與套餐（可選）
-
-HMG 的基礎記憶能力無需登入即可使用。如需解鎖開發者版功能與更高的記憶容量上限：
-
-1. 在 HMG 官網使用者中心**升級套餐**
-2. 在本地執行登入：
-
-```bash
-hmg login
-```
-
-登入需要聯網：HMG 向遠端服務驗證你的賬號，識別套餐資訊並返回簽名，本地校驗簽名成功後解鎖對應能力。
-
-- 登入**不做任何資料遷移**：本地讀寫永遠使用本機使用者名稱作為租戶標識（tenant），賬號資訊只用於雲同步等場景的身份對應
-- 登出或更換賬號隻影響雲側身份，本地記憶零影響
-
-## 啟動本地 HMG
-
-首次安裝後，先讓 HMG 準備本地執行時。`setup` 會處理 daemon、嵌入模型和本地執行所需的基礎元件。
-
-### 準備執行時
-
-```bash
-# 預覽 setup 會做什麼
-hmg setup --dry-run
-
-# 實際準備本地執行時
-hmg setup
-```
-
-### 確認啟動成功
-
-```bash
 hmg doctor
+hmg daemon status
+git branch --show-current
 ```
 
-`doctor` 會檢查核心、store、整合和執行時狀態。第一次通常會提示某些 Agent 尚未接入，屬正常。
+`hmg doctor` 會檢查核心元件、記憶庫與整合狀態。首次安裝時，可能會提示某些 Agent 尚未連接。若執行環境設定不完整，請先用 `hmg setup --dry-run` 預覽，僅在需要修復時執行 `hmg setup`，再重複上述檢查。請參閱[安裝失敗](troubleshooting.md#install-failure)。
 
-### 接入 Agent
+## 連接 Agent
 
-如果你希望 Codex、Cursor、Claude Code 在日常對話裡自動管理記憶，下一步執行：
+以 Codex 為例，在專案目錄中先預覽設定變更。
 
 ```bash
 hmg init --agent codex --dry-run
 ```
 
-然後根據你實際使用的 Agent 執行 `hmg init --agent <agent-id>`。詳細接入方式見 [整合](integration.md)。
+確認目標和變更後，執行 `hmg init --agent codex`，然後重新開啟 Codex。哪些步驟會自動執行，取決於宿主程式和設定。其他 Agent 的連接方式請參閱[整合](integration.md)。
+
+## 寫入、查詢與修正決定
+
+請使用獨立的測試專案和測試記憶庫。以下指令會寫入實際紀錄。先儲存匯出格式和編碼，記下傳回的紀錄 ID，再檢查是否能查到 CSV。
+
+```bash
+hmg memorize "報表以 CSV 格式匯出，編碼為 UTF-8。" --source quick-start
+hmg recall "報表的匯出格式和編碼是什麼？"
+```
+
+現在匯入端要求每行一個 JSON 物件。將 `ATOM_ID` 換成剛才的紀錄 ID，使用 `replace` 寫入完整的新決定，保留編碼要求。
+
+```bash
+hmg correct ATOM_ID --action replace --reason "匯入端逐行讀取 JSON 物件" --new-content "報表以 JSON Lines 格式匯出，編碼為 UTF-8。"
+```
+
+在同一專案、相同 Git 分支和相同測試記憶庫中開啟新工作階段，再次查詢。
+
+```bash
+hmg recall "報表的匯出格式和編碼是什麼？"
+```
+
+確認目前格式為 JSON Lines，編碼仍是 UTF-8。如果查無結果或仍顯示 CSV 為現行格式，請先檢查記憶庫、分支與修正結果，再繼續開發。
+
+## 帳號與維護
+
+- 基本記憶功能不需登入。`hmg login` 會連線驗證帳號和方案。
+- `hmg update` 會啟動公開版本的更新流程。若需指定安裝來源，請使用 `hmg update --installer-url <URL>`，並確認網址來自官方。
+- 解除安裝時，請移除 HMG 程式和對應的 `PATH` 項目。獨立存放的記憶庫會保留。
 
 ---
 
-## 寫入、召回、修正記憶
-
-HMG 的記憶操作就三條核心命令：寫入、召回、修正。下面用最簡單的例子走一遍。
-
-### 1. 寫入記憶
-
-```bash
-hmg memorize "本專案本地快取用 SQLite，不引入 Redis，因為離線優先" --source quick-start
-```
-
-寫成一句獨立自足的話即可：不需要「決定：」之類的字首，HMG 會自動推斷它的確定性、極性等後設資料。輸出會返回 atom id（記憶的唯一標識），形如 `atom-xxxx`，記住它，下一步修正會用到。
-
-### 2. 召回記憶
-
-```bash
-hmg recall "本地快取用什麼"
-```
-
-如果召回結果裡出現剛才寫入的「SQLite 快取」，說明寫入和召回鏈路已打通。
-
-### 3. 修正記憶
-
-當發現舊記憶有誤或需要更新時，用 `correct` 糾正而非追加一條新的：
-
-```bash
-# 把剛才寫入的記憶內容替換為新的描述
-hmg correct atom-xxxx --action replace --reason "改用 LevelDB" --new-content "本專案本地快取用 LevelDB，不引入 Redis，因為離線優先"
-```
-
-再次 `hmg recall "本地快取用什麼"` 會返回更新後的內容。
-
-> Agent 接入後，這三步會由 Agent 在合適的時機自動完成，無需手動操作。接入方式見 [整合](integration.md)。
-
----
-
-下一章：[日常使用指南](daily-usage.md)
+下一章 → [日常使用指南](daily-usage.md)

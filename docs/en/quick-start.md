@@ -2,131 +2,78 @@
 sidebar_position: 2
 ---
 
-# Quick Start
+# Quick start
 
-## Installing HMG
+## Install HMG
 
-HMG ships as a standalone binary via an official installer. The installer detects your platform, installs to the default directory, and configures PATH.
+For a new installation, download the script for your platform from the [official releases](https://github.com/HMG-AI/HMG-public/releases/latest) into an empty directory. Read it before running it from that directory. If you use a private or custom build, compare versions and back up your store and configuration first. A public installer could overwrite local changes.
 
 ### macOS / Linux
 
 ```bash
-curl -fsSL https://github.com/HMG-AI/HMG-public/releases/latest/download/install.sh | sh
+sh ./install.sh
 ```
 
-### Windows
+### Windows PowerShell
 
 ```powershell
-irm https://github.com/HMG-AI/HMG-public/releases/latest/download/install.ps1 | iex
+.\install.ps1
 ```
 
-### Verify the installation
+For a manual CLI download, choose the archive for your operating system and CPU. Check its SHA-256 against `SHA256SUMS.txt` from the same release. That file covers the CLI archives. Verify installer scripts separately.
+
+## Check the installation
+
+The installer detects your platform, configures `PATH`, prepares the runtime and starts the background service. On Windows, wait for any deferred switch to finish. Open a fresh terminal in your test project.
 
 ```bash
 hmg version
-# Expected output, e.g.: hmg 1.7.8-developer
-```
-
-### Upgrade
-
-```bash
-
-# Upgrade to the latest version (after installation)
-hmg update
-
-# To use a specific installer source
-hmg update --installer-url <installer URL>
-```
-
-### Uninstall
-
-Remove the install directory and clean up the PATH entry. Store data is not deleted automatically (your memories are kept); delete the store directory manually for a full cleanup.
-
-> Install failure? See [Install failure](troubleshooting.md#install-failure).
-
-## Login and plans (optional)
-
-Basic memory features work without login. To unlock developer-edition features and a higher memory capacity:
-
-1. **Upgrade your plan** in the user center on the HMG website
-2. Log in locally:
-
-```bash
-hmg login
-```
-
-Login requires network: HMG verifies your account with the remote service, identifies your plan, receives a signature, and unlocks the corresponding capabilities after local signature verification.
-
-- Login performs **no data migration**: local reads and writes always use your OS username as the tenant; the account is only used for identity mapping in cloud scenarios
-- Logging out or switching accounts only affects the cloud-side identity — local memories are untouched
-
-## Starting HMG locally
-
-After installation, let HMG prepare the local runtime. `setup` handles the daemon, the embedding model, and the components needed to run locally.
-
-### Prepare the runtime
-
-```bash
-# Preview what setup will do
-hmg setup --dry-run
-
-# Actually prepare the local runtime
-hmg setup
-```
-
-### Confirm it started
-
-```bash
 hmg doctor
+hmg daemon status
+git branch --show-current
 ```
 
-`doctor` checks the core, store, integrations, and runtime state. On a fresh install it usually reports some agents as not integrated yet — that is normal.
+`hmg doctor` checks the core, store and integrations. On a new installation it may list agents you have yet to connect. If runtime setup is incomplete, preview the changes with `hmg setup --dry-run`. Run `hmg setup` only if a repair is needed, then repeat the checks. See [Install failure](troubleshooting.md#install-failure).
 
-### Connect an agent
+## Connect an agent
 
-If you want Codex, Cursor, or Claude Code to manage memory automatically in daily conversations:
+For Codex, preview the configuration changes from the project directory.
 
 ```bash
 hmg init --agent codex --dry-run
 ```
 
-Then run `hmg init --agent <agent-id>` for the agents you actually use. See [Integration](integration.md) for details.
+Check the target and proposed changes. If they look right, run `hmg init --agent codex` and reopen Codex. Automation depends on the host and its configuration. For other agents, see [Integration](integration.md).
+
+## Save, recall and correct a decision
+
+Use a separate test project and store. These commands create a persistent record. Save the report format and encoding, keep the returned record ID and check that the query finds CSV.
+
+```bash
+hmg memorize "Export reports as CSV encoded in UTF-8." --source quick-start
+hmg recall "What format and encoding do we use to export reports?"
+```
+
+The importer now requires one JSON object per line. Replace `ATOM_ID` with the ID you saved. Include the unchanged encoding in the replacement text.
+
+```bash
+hmg correct ATOM_ID --action replace --reason "The importer reads one JSON object per line" --new-content "Export reports as JSON Lines encoded in UTF-8."
+```
+
+Start a new session in the same project, Git branch and test store. Run the query again.
+
+```bash
+hmg recall "What format and encoding do we use to export reports?"
+```
+
+Check that the current format is JSON Lines and the encoding is still UTF-8. If the answer is missing or still calls for CSV, inspect the store, branch and correction result before proceeding.
+
+## Account and maintenance
+
+- Basic memory features work without signing in. `hmg login` verifies your account and plan online.
+- `hmg update` starts an update to the public release. To specify an installer source, use `hmg update --installer-url <URL>` with a verified official URL.
+- To uninstall, remove the HMG program files and their entry in `PATH`. A separately stored memory database remains on disk.
 
 ---
 
-## Write, recall, correct
-
-HMG memory operations come down to three core commands: write, recall, correct. Let's walk through a simple example.
-
-### 1. Write a memory
-
-```bash
-hmg memorize "This project uses SQLite for the local cache; Redis is not introduced because we are offline-first" --source quick-start
-```
-
-A single self-contained sentence is enough: no `decision:` style prefix needed — HMG infers certainty, polarity, and other metadata automatically. The output returns an atom id (the memory's unique identifier) like `atom-xxxx`. Keep it — you'll need it in the next step.
-
-### 2. Recall memories
-
-```bash
-hmg recall "what do we use for the local cache"
-```
-
-If the "SQLite cache" you just wrote shows up, the write-and-recall pipeline works.
-
-### 3. Correct a memory
-
-When an old memory turns out wrong or outdated, correct it with `correct` instead of appending a new one:
-
-```bash
-# Replace the content of the memory you just wrote
-hmg correct atom-xxxx --action replace --reason "switched to LevelDB" --new-content "This project uses LevelDB for the local cache; Redis is not introduced because we are offline-first"
-```
-
-`hmg recall "what do we use for the local cache"` now returns the updated content.
-
-> Once an agent is integrated, the agent performs these three steps automatically at the right moments — no manual work needed. See [Integration](integration.md).
-
----
-
-Next: [Daily Usage Guide](daily-usage.md)
+Next → [Daily usage guide](daily-usage.md)

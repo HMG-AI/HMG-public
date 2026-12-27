@@ -2,131 +2,67 @@
 sidebar_position: 2
 ---
 
-# Quick Start
+# आरंभिक मार्गदर्शिका
 
-## Installing HMG
+## HMG इंस्टॉल करें
 
-HMG ships as a standalone binary via an official installer. The installer detects your platform, installs to the default directory, and configures PATH.
+पहली बार इंस्टॉल करने के लिए [आधिकारिक रिलीज़](https://github.com/HMG-AI/HMG-public/releases/latest) से अपने सिस्टम की स्क्रिप्ट किसी खाली फ़ोल्डर में डाउनलोड करें। चलाने से पहले स्क्रिप्ट पढ़ें। अगर आप अपना कस्टम संस्करण इस्तेमाल कर रहे हैं, तो पहले जाँचें कि सार्वजनिक संस्करण से आपके बदलाव मिट तो नहीं जाएँगे।
 
 ### macOS / Linux
 
 ```bash
-curl -fsSL https://github.com/HMG-AI/HMG-public/releases/latest/download/install.sh | sh
+sh ./install.sh
 ```
 
-### Windows
+### Windows PowerShell
 
 ```powershell
-irm https://github.com/HMG-AI/HMG-public/releases/latest/download/install.ps1 | iex
+.\install.ps1
 ```
 
-### Verify the installation
+## इंस्टॉलेशन जाँचें
+
+इंस्टॉलर रनटाइम तैयार करता है और बैकग्राउंड सेवा शुरू करता है। Windows में अगर कोई चरण बाद के लिए टला है तो उसके पूरा होने तक प्रतीक्षा करें। फिर नया टर्मिनल खोलें।
 
 ```bash
 hmg version
-# Expected output, e.g.: hmg 1.7.8-developer
-```
-
-### Upgrade
-
-```bash
-
-# Upgrade to the latest version (after installation)
-hmg update
-
-# To use a specific installer source
-hmg update --installer-url <installer URL>
-```
-
-### Uninstall
-
-Remove the install directory and clean up the PATH entry. Store data is not deleted automatically (your memories are kept); delete the store directory manually for a full cleanup.
-
-> Install failure? See [Install failure](troubleshooting.md#install-failure).
-
-## Login and plans (optional)
-
-Basic memory features work without login. To unlock developer-edition features and a higher memory capacity:
-
-1. **Upgrade your plan** in the user center on the HMG website
-2. Log in locally:
-
-```bash
-hmg login
-```
-
-Login requires network: HMG verifies your account with the remote service, identifies your plan, receives a signature, and unlocks the corresponding capabilities after local signature verification.
-
-- Login performs **no data migration**: local reads and writes always use your OS username as the tenant; the account is only used for identity mapping in cloud scenarios
-- Logging out or switching accounts only affects the cloud-side identity — local memories are untouched
-
-## Starting HMG locally
-
-After installation, let HMG prepare the local runtime. `setup` handles the daemon, the embedding model, and the components needed to run locally.
-
-### Prepare the runtime
-
-```bash
-# Preview what setup will do
-hmg setup --dry-run
-
-# Actually prepare the local runtime
-hmg setup
-```
-
-### Confirm it started
-
-```bash
 hmg doctor
+hmg daemon status
 ```
 
-`doctor` checks the core, store, integrations, and runtime state. On a fresh install it usually reports some agents as not integrated yet — that is normal.
+अगर सेटअप अधूरा रह गया है तो `hmg setup --dry-run` से प्रस्तावित बदलाव देखें। सुधार की ज़रूरत होने पर ही `hmg setup` चलाएँ और दोबारा जाँचें।
 
-### Connect an agent
+[समस्या निवारण](troubleshooting.md#install-failure)
 
-If you want Codex, Cursor, or Claude Code to manage memory automatically in daily conversations:
+## एजेंट जोड़ें
+
+प्रोजेक्ट के फ़ोल्डर में `hmg init --agent codex --dry-run` से बदलाव देखें। अगर आप Codex इस्तेमाल करते हैं और बदलाव सही हैं तो `hmg init --agent codex` चलाएँ। कौन से काम अपने आप होंगे, यह एजेंट और उसकी सेटिंग पर निर्भर करता है।
+
+[एकीकरण](integration.md)
+
+## किसी निर्णय को सुधारें
+
+इसके लिए एक अलग परीक्षण प्रोजेक्ट चुनें। इन कमांड से एक रिकॉर्ड स्थायी रूप से सहेजा जाएगा। पहले कमांड से मिला आईडी लिख लें और जाँचें कि खोज में CSV का निर्णय मिलता है।
 
 ```bash
-hmg init --agent codex --dry-run
+hmg memorize "हम UTF-8 में CSV निर्यात करते हैं।" --source quick-start
+hmg recall "निर्यात के लिए कौन सा फ़ॉर्मैट है?"
 ```
 
-Then run `hmg init --agent <agent-id>` for the agents you actually use. See [Integration](integration.md) for details.
+`ATOM_ID` की जगह परीक्षण रिकॉर्ड का आईडी भरें। आखिरी खोज उसी प्रोजेक्ट और Git ब्रांच में नया सत्र खोलकर करें। जाँचें कि अब फ़ॉर्मैट JSON Lines है और एन्कोडिंग UTF-8 बनी हुई है।
+
+```bash
+hmg correct ATOM_ID --action replace --reason "इम्पोर्टर हर पंक्ति में एक JSON ऑब्जेक्ट पढ़ता है" --new-content "हम UTF-8 में JSON Lines निर्यात करते हैं।"
+```
+
+```bash
+hmg recall "निर्यात के लिए कौन सा फ़ॉर्मैट है?"
+```
+
+## खाता और रखरखाव
+
+बुनियादी सुविधाओं के लिए लॉगिन ज़रूरी नहीं है। `hmg login` खाते की ऑनलाइन जाँच करता है। `hmg update` सार्वजनिक संस्करण में अपडेट शुरू करता है। पहले डेटा का बैकअप लें। प्रोग्राम हटाने के लिए उसका इंस्टॉलेशन फ़ोल्डर और `PATH` से उसकी एंट्री हटाएँ। अलग रखा गया स्थानीय डेटा बना रहेगा।
 
 ---
 
-## Write, recall, correct
-
-HMG memory operations come down to three core commands: write, recall, correct. Let's walk through a simple example.
-
-### 1. Write a memory
-
-```bash
-hmg memorize "This project uses SQLite for the local cache; Redis is not introduced because we are offline-first" --source quick-start
-```
-
-A single self-contained sentence is enough: no `decision:` style prefix needed — HMG infers certainty, polarity, and other metadata automatically. The output returns an atom id (the memory's unique identifier) like `atom-xxxx`. Keep it — you'll need it in the next step.
-
-### 2. Recall memories
-
-```bash
-hmg recall "what do we use for the local cache"
-```
-
-If the "SQLite cache" you just wrote shows up, the write-and-recall pipeline works.
-
-### 3. Correct a memory
-
-When an old memory turns out wrong or outdated, correct it with `correct` instead of appending a new one:
-
-```bash
-# Replace the content of the memory you just wrote
-hmg correct atom-xxxx --action replace --reason "switched to LevelDB" --new-content "This project uses LevelDB for the local cache; Redis is not introduced because we are offline-first"
-```
-
-`hmg recall "what do we use for the local cache"` now returns the updated content.
-
-> Once an agent is integrated, the agent performs these three steps automatically at the right moments — no manual work needed. See [Integration](integration.md).
-
----
-
-Next: [Daily Usage Guide](daily-usage.md)
+अगला चरण → [रोज़मर्रा का उपयोग](daily-usage.md)

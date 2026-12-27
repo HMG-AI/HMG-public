@@ -1,0 +1,45 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 960 248" width="960" height="248" role="img" aria-labelledby="title desc">
+  <title id="title">Report export on feature/export</title>
+  <desc id="desc">CSV is replaced by JSON Lines. UTF-8 is retained. A fresh session still needs to test multiline fields.</desc>
+  <defs>
+    <pattern id="dots" width="20" height="20" patternUnits="userSpaceOnUse">
+      <circle cx="2" cy="2" r="1" fill="#8aa6ae" opacity=".16"/>
+    </pattern>
+    <linearGradient id="field" x2="1" y2=".35">
+      <stop stop-color="#080b16"/>
+      <stop offset=".58" stop-color="#081a21"/>
+      <stop offset="1" stop-color="#060612"/>
+    </linearGradient>
+  </defs>
+  <rect width="960" height="248" fill="url(#field)" rx="15"/>
+  <rect width="960" height="248" fill="url(#dots)" rx="15"/>
+  <path d="M626 20V228" stroke="#506173" stroke-dasharray="4 6"/>
+  <g font-family="Consolas, Liberation Mono, monospace" font-size="16" font-weight="bold" letter-spacing="1.6" fill="#8fead4">
+    <text x="36" y="41">01 / feature/export</text>
+    <text x="660" y="41">02 / feature/export</text>
+  </g>
+  <g stroke-linecap="round" fill="none" stroke-width="3">
+    <path d="M53 120H221" stroke="#8493a7"/>
+    <path d="M221 120C289 120 269 82 334 82H595C659 82 641 120 699 120H904" stroke="#3ce3b6"/>
+    <path d="M221 120H368" stroke="#8493a7" stroke-dasharray="4 8"/>
+    <path d="M53 183H590C652 183 643 120 699 120" stroke="#15a37f"/>
+  </g>
+  <g stroke-width="3" fill="#081620">
+    <circle cx="53" cy="120" r="8" stroke="#afbdc8"/>
+    <circle cx="221" cy="120" r="6" stroke="#afbdc8"/>
+    <path d="M363 113l14 14m0-14-14 14" stroke="#afbdc8"/>
+    <circle cx="53" cy="183" r="8" stroke="#3ce3b6"/>
+    <circle cx="338" cy="82" r="8" stroke="#3ce3b6"/>
+    <circle cx="699" cy="120" r="16" stroke="#15a37f"/>
+    <circle cx="699" cy="120" r="7" fill="#9ef9dd"/>
+    <circle cx="904" cy="120" r="8" stroke="#ffcd91"/>
+  </g>
+  <g font-family="Segoe UI, Helvetica, Arial, sans-serif" font-size="24" font-weight="700" fill="#f5fafb">
+    <text x="39" y="99" fill="#c5cfda">CSV</text>
+    <text x="362" y="68">JSON Lines</text>
+    <text x="39" y="222">UTF-8</text>
+    <text x="706" y="93">Handoff</text>
+    <text x="668" y="183" fill="#ffcd91" font-size="16" letter-spacing="2">PENDING</text>
+    <text x="668" y="216">Test multiline fields</text>
+  </g>
+</svg>
