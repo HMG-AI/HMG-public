@@ -4,35 +4,32 @@ slug: /catalog
 unlisted: true
 ---
 
-# HMG Guide (English · translated from the zh-CN authoritative source)
+# Hướng dẫn HMG bằng tiếng Việt
 
-> The zh-CN docs directory is the authoritative source. This translation follows it.
+> Mục lục và phần bắt đầu nhanh đã có bản tiếng Việt. Các chương còn lại dùng tiếng Anh. Bản gốc bằng tiếng Trung giản thể (zh-CN) là tài liệu chuẩn.
 
-## Navigation
+## Mục lục
 
-**Guide**
+**Hướng dẫn**
 
-1. [Introduction](introduction.md)
-2. [Quick Start](quick-start.md)
-3. [Core Concepts](concepts.md)
-4. [Daily Usage Guide](daily-usage.md)
-5. [Best Practices](best-practices.md)
-6. [Integration](integration.md)
-7. [Troubleshooting](troubleshooting.md)
-8. [FAQ](faq.md)
-9. [Configuration](settings.md)
+1. [Giới thiệu](introduction.md)
+2. [Bắt đầu nhanh](quick-start.md)
+3. [Khái niệm cơ bản](concepts.md)
+4. [Sử dụng hằng ngày](daily-usage.md)
+5. [Khuyến nghị](best-practices.md)
+6. [Tích hợp](integration.md)
+7. [Khắc phục sự cố](troubleshooting.md)
+8. [Câu hỏi thường gặp](faq.md)
+9. [Cấu hình](settings.md)
 
-**Reference**
+**Tài liệu tham khảo**
 
-1. [CLI Reference](cli-reference.md)
-2. [MCP Reference](mcp-reference.md)
-3. [SDK Reference](sdk-reference.md)
+1. [Tham khảo CLI](cli-reference.md)
+2. [Tham khảo MCP](mcp-reference.md)
+3. [Tham khảo SDK](sdk-reference.md)
 
-## Reading Paths
+## Nên bắt đầu từ đâu?
 
-- First time with HMG → Introduction, Quick Start, Core Concepts
-- Installed and ready for daily use → Daily Usage Guide, Best Practices
-- Connecting an agent → Integration
-- Something went wrong → Troubleshooting
-- Configuration lookup → Configuration
-- Command / tool / API lookup → CLI Reference, MCP Reference, SDK Reference
+- Lần đầu dùng HMG → [Bắt đầu nhanh](quick-start.md) → [Khái niệm cơ bản](concepts.md)
+- Sau khi cài đặt → [Sử dụng hằng ngày](daily-usage.md) → [Khuyến nghị](best-practices.md)
+- Kết nối tác tử → [Tích hợp](integration.md) → [Khắc phục sự cố](troubleshooting.md)

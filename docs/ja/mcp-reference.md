@@ -15,9 +15,13 @@ HMG は MCP（Model Context Protocol）を通じて Agent に記憶ツールを�
 | `memory_correct` | 記憶を 1 件訂正する | `target_atom`、`action`、`reason` |
 | `memory_govern` | 記憶のライフサイクルを管理する | `target_atom`、`action`、`reason` |
 | `memory_handoff` | セッション引き継ぎ要約 | `summary` |
+| `memory_history` | 変更履歴を調べる | `atom_id` |
+| `memory_agent_brief` | セッションの要約を取得する | なし |
 | `memory_stats` | store の概況 | （なし） |
 
-MCP ツールとして公開されない機能：`agent_brief`（SessionStart hook の内部実装）、`observation_*`（Agent 統合では起動しない）、`history` / `export`（SDK レイヤーのみ、[SDK リファレンス](sdk-reference.md)参照）。
+> [MCP · tools.json](https://github.com/HMG-AI/HMG-public/blob/main/mcp/schemas/tools.json) · [MCP · JSON](https://github.com/HMG-AI/HMG-public/blob/main/examples/continuity.md)
+>
+> 公開スキーマでは対象ツールの範囲を `context` に指定します。利用可能なツールと引数はホストで確認してください。要約がフックから届く場合もあります。以下の `scope`、戻り値、既定値はホスト固有の例です。新規クライアントでは公開スキーマを参照してください。
 
 ## 共通規約
 
@@ -32,9 +36,9 @@ MCP ツールとして公開されない機能：`agent_brief`（SessionStart ho
 
 ```json
 {
-  "tenant_id": "qiankun",
-  "workspace": "HMG-AI",
-  "repository": "HMG-DEV-brach",
+  "tenant_id": "demo-tenant",
+  "workspace": "demo",
+  "repository": "reports",
   "branch": "main"
 }
 ```

@@ -2,9 +2,28 @@
 sidebar_position: 3
 ---
 
-# SDK Reference
 
-The HMG public SDK provides Python / TypeScript clients. The interfaces mirror the [MCP tools](mcp-reference.md), plus two SDK-only additions: `history` and `export`. The final source of truth for the HTTP contract is `openapi/hmg-server.yaml`.
+## Public clients
+
+This table follows the clients in this repository. Check the installed package version, endpoint and permissions. Pass a `ScopeRef` in `context.scope`. Use MCP or host hooks for handoffs and opening briefs.
+
+| [Python](https://github.com/HMG-AI/HMG-public/tree/main/sdk-python) | [TypeScript](https://github.com/HMG-AI/HMG-public/tree/main/sdk-ts) |
+| --- | --- |
+| `memorize` · `recall` | `memorize` · `recall` |
+| `recall_view` | `recallView` |
+| `correct` · `govern` | `correct` · `govern` |
+| `history` · `stats` | `history` · `stats` |
+| `graph_export` | `graphExport` |
+| — | `bulkMemorize` |
+
+[Python · quickstart.py](https://github.com/HMG-AI/HMG-public/blob/main/examples/quickstart.py) · [TypeScript · quickstart.ts](https://github.com/HMG-AI/HMG-public/blob/main/examples/quickstart.ts) · [MCP](mcp-reference.md)
+
+## Other versions and host interfaces
+
+> The following reference preserves earlier API shapes, extended helpers and host responses. Entries such as `handoff`, `export`, `scope` and helper classes below differ from the methods and arguments in the current source clients.
+
+<details>
+<summary>Other versions and host interfaces</summary>
 
 ## SDK layers
 
@@ -398,6 +417,8 @@ When updating this SDK reference, always verify:
 3. The published packages `export/sdk-python` and `export/sdk-ts` implement what this doc says
 4. `tests/contracts.rs` locks the key fields
 5. Examples use the real class names: public `HMGClient`, source-level `HmgClient`
+
+</details>
 
 ---
 

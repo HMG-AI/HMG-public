@@ -15,9 +15,13 @@ HMG 通过 MCP（Model Context Protocol）向 Agent 暴露记忆工具。工具�
 | `memory_correct` | 纠正一条记忆 | `target_atom`、`action`、`reason` |
 | `memory_govern` | 管控一条记忆的生命周期 | `target_atom`、`action`、`reason` |
 | `memory_handoff` | 会话交接摘要 | `summary` |
+| `memory_history` | 查看单条记录的变更 | `atom_id` |
+| `memory_agent_brief` | 获取会话摘要 | 无 |
 | `memory_stats` | 查看 store 概况 | （无） |
 
-不暴露为 MCP 工具的能力：`agent_brief`（SessionStart hook 内部实现）、`observation_*`（Agent 集成不激活）、`history` / `export`（仅 SDK 层，见 [SDK 参考](sdk-reference.md)）。
+> [MCP · tools.json](https://github.com/HMG-AI/HMG-public/blob/main/mcp/schemas/tools.json) · [MCP · JSON](https://github.com/HMG-AI/HMG-public/blob/main/examples/continuity.md)
+>
+> 公开定义把适用工具的范围放在 `context` 中。实际可用工具和参数以宿主声明为准。宿主可通过钩子提供摘要。下文保留宿主集成中的 `scope`、返回值及默认参数示例，开发新客户端时请按公开定义构造请求。
 
 ## 通用约定
 
@@ -32,9 +36,9 @@ HMG 通过 MCP（Model Context Protocol）向 Agent 暴露记忆工具。工具�
 
 ```json
 {
-  "tenant_id": "qiankun",
-  "workspace": "HMG-AI",
-  "repository": "HMG-DEV-brach",
+  "tenant_id": "demo-tenant",
+  "workspace": "demo",
+  "repository": "reports",
   "branch": "main"
 }
 ```

@@ -1,85 +1,44 @@
-# HMG Examples
+# HMG examples
 
-Integration quickstarts and synthetic data for HMG Community Edition.
+[Install HMG](../README.md#quick-start) · [MCP tools](../mcp/) · [中文演练](continuity.zh-CN.md)
 
-## Quickstarts
+The report importer switches from CSV to JSON Lines. The UTF-8 requirement still applies. Pick the path that matches what you need to test.
 
-| Language | File | Description |
-|---|---|---|
-| Python | [`quickstart.py`](quickstart.py) | Memorize, recall, correct, govern via Python SDK |
-| TypeScript | [`quickstart.ts`](quickstart.ts) | Memorize, recall, correct, govern via TypeScript SDK |
-| MCP (raw) | See [MCP Reference](../docs/en/mcp-reference.md) | Direct MCP tool calls |
-| HTTP (curl) | See [MCP Reference](../docs/en/mcp-reference.md) | REST API examples |
+| Path | What you can inspect |
+| --- | --- |
+| [Two sessions over MCP](continuity.md) | A correction, a handoff, the next brief and a branch control. |
+| [Python](quickstart.py) · [TypeScript](quickstart.ts) | Write a decision, correct its ID and print recalled records using the source clients. |
+| [Agent adapters](agent-adapter/) | A host configuration and a sample session. |
+| [Synthetic fixtures](synthetic-fixtures/sample-atoms.json) | Example data for an integration test. |
 
-## Prerequisites
+## Before running an SDK example
 
-Start a local HMG daemon:
+**Both scripts write to a store.** Use a disposable HTTP instance with a tenant you are allowed to use. Replace `http://127.0.0.1:8080` and `demo-tenant` below with that instance's actual URL and tenant ID. The examples use workspace `demo`, repository `reports` and branch `feature/export`. Use a fresh store for each run.
 
-```bash
-# Install HMG
-curl -L https://hmg1ai.com/releases/latest/download/install.sh | sh
+Run from the repository root. Each example uses this checkout's SDK. Registry versions can differ.
 
-# Start the daemon
-hmg daemon start
+### Python
+
+Use Python 3.11 or newer in an activated virtual environment.
+
+```sh
+python -m pip install ./sdk-python
+python examples/quickstart.py http://127.0.0.1:8080 demo-tenant
 ```
 
-## Python
+### TypeScript
 
-```bash
-pip install hmg-sdk
-python quickstart.py
+Use Node.js with built-in `fetch` and a TypeScript compiler on your PATH. The compiler includes the client from `sdk-ts/src`.
+
+```sh
+tsc --target es2022 --module commonjs --strict --outDir dist examples/quickstart.ts
+node dist/examples/quickstart.js http://127.0.0.1:8080 demo-tenant
 ```
 
-```python
-from hmg import HMGClient
+## Read the result
 
-client = HMGClient(base_url="http://localhost:8080")
+Check which returned record states **JSON Lines using UTF-8**. The script prints records for inspection. A successful HTTP request alone cannot establish which decision is current. If the result is empty or ambiguous, check the store, scope, write receipt and correction history before making another write.
 
-# Store a decision
-client.memorize(
-    content="We chose PostgreSQL for the main database",
-    source="architecture-review",
-)
+The scripts do not modify an exporter or run its tests. For the next session's pending test, continue to [the handoff walkthrough](continuity.md#session-2--check-before-editing).
 
-# Recall memories
-result = client.recall(query="database choice")
-for atom in result.atoms:
-    print(f"[{atom.score:.2f}] {atom.text}")
-```
-
-## TypeScript
-
-```bash
-npm install @hmg_ai/sdk-ts
-npx ts-node quickstart.ts
-```
-
-```typescript
-import { HMGClient } from "@hmg_ai/sdk-ts";
-
-const client = new HMGClient({ baseUrl: "http://localhost:8080" });
-
-await client.memorize({
-  content: "API uses JWT tokens with 24h expiry",
-  domain_pack_id: "software-engineering",
-});
-
-const result = await client.recall({ query: "authentication approach" });
-for (const atom of result.atoms) {
-  console.log(atom.text);
-}
-```
-
-## Synthetic Fixtures
-
-The [`synthetic-fixtures/`](synthetic-fixtures/) directory contains sample atom data for testing integrations. No real user data is included — all fixtures are synthetic.
-
-## More Resources
-
-- [Quick Start](../docs/en/quick-start.md) — full setup guide
-- [MCP Reference](../docs/en/mcp-reference.md) — all tools and endpoints
-- [Concepts](../docs/en/concepts.md) — memory atoms, correction, governance
-
-## License
-
-Apache-2.0
+[Apache-2.0](../LICENSE)

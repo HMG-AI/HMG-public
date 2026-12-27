@@ -4,35 +4,32 @@ slug: /catalog
 unlisted: true
 ---
 
-# HMG Guide (English · translated from the zh-CN authoritative source)
+# Guide de HMG en français
 
-> The zh-CN docs directory is the authoritative source. This translation follows it.
+> Le sommaire et le guide de démarrage rapide sont disponibles en français. Les autres chapitres sont en anglais. La version en chinois simplifié (zh-CN) fait référence.
 
-## Navigation
+## Sommaire
 
-**Guide**
+**Guides**
 
 1. [Introduction](introduction.md)
-2. [Quick Start](quick-start.md)
-3. [Core Concepts](concepts.md)
-4. [Daily Usage Guide](daily-usage.md)
-5. [Best Practices](best-practices.md)
-6. [Integration](integration.md)
-7. [Troubleshooting](troubleshooting.md)
-8. [FAQ](faq.md)
+2. [Démarrage rapide](quick-start.md)
+3. [Concepts de base](concepts.md)
+4. [Utilisation quotidienne](daily-usage.md)
+5. [Bonnes pratiques](best-practices.md)
+6. [Intégration](integration.md)
+7. [Dépannage](troubleshooting.md)
+8. [Questions fréquentes](faq.md)
 9. [Configuration](settings.md)
 
-**Reference**
+**Référence**
 
-1. [CLI Reference](cli-reference.md)
-2. [MCP Reference](mcp-reference.md)
-3. [SDK Reference](sdk-reference.md)
+1. [Référence de la CLI](cli-reference.md)
+2. [Référence MCP](mcp-reference.md)
+3. [Référence du SDK](sdk-reference.md)
 
-## Reading Paths
+## Par où commencer ?
 
-- First time with HMG → Introduction, Quick Start, Core Concepts
-- Installed and ready for daily use → Daily Usage Guide, Best Practices
-- Connecting an agent → Integration
-- Something went wrong → Troubleshooting
-- Configuration lookup → Configuration
-- Command / tool / API lookup → CLI Reference, MCP Reference, SDK Reference
+- Découvrir HMG → [Démarrage rapide](quick-start.md) → [Concepts de base](concepts.md)
+- Utiliser HMG après l’installation → [Utilisation quotidienne](daily-usage.md) → [Bonnes pratiques](best-practices.md)
+- Connecter un agent → [Intégration](integration.md) → [Dépannage](troubleshooting.md)

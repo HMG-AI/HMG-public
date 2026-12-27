@@ -2,9 +2,28 @@
 sidebar_position: 3
 ---
 
-# SDK 參考
 
-HMG 公開包 SDK 提供 Python / TypeScript 客戶端，介面與 [MCP 工具](mcp-reference.md) 同構，另加 `history` 和 `export` 兩個 SDK 專屬介面。HTTP 合同的最終真源是 `openapi/hmg-server.yaml`。
+## 公開用戶端
+
+下表依據本儲存庫的用戶端實作。套件可能獨立發布。請核對實際版本、連接埠與授權範圍。將 `ScopeRef` 放在 `context.scope`。交接與摘要可透過 MCP 或宿主掛鉤取得。
+
+| [Python](https://github.com/HMG-AI/HMG-public/tree/main/sdk-python) | [TypeScript](https://github.com/HMG-AI/HMG-public/tree/main/sdk-ts) |
+| --- | --- |
+| `memorize` · `recall` | `memorize` · `recall` |
+| `recall_view` | `recallView` |
+| `correct` · `govern` | `correct` · `govern` |
+| `history` · `stats` | `history` · `stats` |
+| `graph_export` | `graphExport` |
+| — | `bulkMemorize` |
+
+[Python · quickstart.py](https://github.com/HMG-AI/HMG-public/blob/main/examples/quickstart.py) · [TypeScript · quickstart.ts](https://github.com/HMG-AI/HMG-public/blob/main/examples/quickstart.ts) · [MCP](mcp-reference.md)
+
+## 其他版本與宿主介面資料
+
+> 以下資料保留早期介面、擴充工具與宿主回應範例。下文的 `handoff`、`export`、`scope` 和輔助類別不代表目前用戶端可用的方法或參數。
+
+<details>
+<summary>其他版本與宿主介面資料</summary>
 
 ## SDK 分層
 
@@ -398,6 +417,8 @@ SDK 參考更新時必須同步核對：
 3. 公開匯出包 `export/sdk-python`、`export/sdk-ts` 是否實現文件所寫方法
 4. `tests/contracts.rs` 是否鎖住關鍵欄位
 5. 示例程式碼使用真實類名：公開包 `HMGClient`，原始碼級 `HmgClient`
+
+</details>
 
 ---
 

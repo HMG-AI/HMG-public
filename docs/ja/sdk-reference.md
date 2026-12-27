@@ -2,9 +2,28 @@
 sidebar_position: 3
 ---
 
-# SDK リファレンス
 
-HMG の公開パッケージ SDK は Python / TypeScript クライアントを提供します。インターフェースは [MCP ツール](mcp-reference.md) と同構で、さらに `history` と `export` の 2 つの SDK 専用インターフェースが加わります。HTTP コントラクトの最終的な真源は `openapi/hmg-server.yaml` です。
+## 公開クライアント
+
+表はこのリポジトリの実装に基づきます。配布パッケージの版、ポート、権限を確認してください。`ScopeRef` は `context.scope` に設定します。引き継ぎと要約には MCP またはホストのフックを使います。
+
+| [Python](https://github.com/HMG-AI/HMG-public/tree/main/sdk-python) | [TypeScript](https://github.com/HMG-AI/HMG-public/tree/main/sdk-ts) |
+| --- | --- |
+| `memorize` · `recall` | `memorize` · `recall` |
+| `recall_view` | `recallView` |
+| `correct` · `govern` | `correct` · `govern` |
+| `history` · `stats` | `history` · `stats` |
+| `graph_export` | `graphExport` |
+| — | `bulkMemorize` |
+
+[Python · quickstart.py](https://github.com/HMG-AI/HMG-public/blob/main/examples/quickstart.py) · [TypeScript · quickstart.ts](https://github.com/HMG-AI/HMG-public/blob/main/examples/quickstart.ts) · [MCP](mcp-reference.md)
+
+## 別バージョンとホストの参考資料
+
+> 以下は従来の API、拡張ツール、ホスト応答の例です。`handoff`、`export`、`scope` や補助クラスは現行クライアントのメソッドや引数とは異なります。
+
+<details>
+<summary>別バージョンとホストの参考資料</summary>
 
 ## SDK のレイヤー
 
@@ -398,6 +417,8 @@ SDK リファレンスを更新するときは必ず同時に確認してくだ�
 3. 公開エクスポートパッケージ `export/sdk-python`、`export/sdk-ts` がドキュメントに書かれたメソッドを実装しているか
 4. `tests/contracts.rs` が重要なフィールドを固定しているか
 5. サンプルコードは実際のクラス名を使う：公開パッケージ `HMGClient`、ソースレベル `HmgClient`
+
+</details>
 
 ---
 

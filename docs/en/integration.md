@@ -1,20 +1,8 @@
 # Integration
 
-HMG integrates with agents via the MCP protocol and host-native hooks. This chapter describes the integration shape finalized by the August 2026 integration-layer design.
+## Check your integration
 
-## What you get after integrating
-
-Once integrated, the agent manages memory precisely on its own during daily conversations — no need to keep reminding it to "remember this" or "recall the history first".
-
-Concretely:
-
-- **At session start**, the agent automatically receives a memory brief: last handoff, key decisions, known risks, next steps.
-- **On every turn**, your message is used to prefetch relevant memories into the current context.
-- **Scope isolation is automatic**: project / repository / branch are inferred mechanically from the session directory and injected — the agent never passes them and cannot get them wrong.
-- **Writing is fully autonomous**: the agent calls `memorize` incrementally as decisions and exchanges happen, and calls `handoff` when the task ends.
-- When new information conflicts with old memory, the agent corrects the stale memory (`correct`) instead of following outdated conclusions.
-
-The agent no longer relies on the current session context alone — it gains long-term memory that accumulates continuously and recalls on demand. The longer you work on a project, the better the agent understands your codebase, conventions, and preferences.
+A host can expose MCP tools and supply a brief through a session hook. Automation depends on the host, permissions and enabled hooks. Check the repository and Git branch, save a test decision, correct it and open a new session. Verify the handoff receipt separately from the files and tests that establish completion.
 
 ## How it works
 

@@ -15,9 +15,13 @@ HMG exposes memory tools to agents via MCP (Model Context Protocol). Tool names 
 | `memory_correct` | Correct one memory | `target_atom`, `action`, `reason` |
 | `memory_govern` | Govern the lifecycle of one memory | `target_atom`, `action`, `reason` |
 | `memory_handoff` | Session handoff summary | `summary` |
+| `memory_history` | Inspect a record’s history | `atom_id` |
+| `memory_agent_brief` | Get a session brief | none |
 | `memory_stats` | Store overview | (none) |
 
-Capabilities not exposed as MCP tools: `agent_brief` (internal to the SessionStart hook), `observation_*` (not activated in agent integration), `history` / `export` (SDK layer only, see [SDK Reference](sdk-reference.md)).
+> [MCP · tools.json](https://github.com/HMG-AI/HMG-public/blob/main/mcp/schemas/tools.json) · [MCP · JSON](https://github.com/HMG-AI/HMG-public/blob/main/examples/continuity.md)
+>
+> The public schema uses `context` where supported. Check the tool list and input schema advertised by your host. A hook may supply the brief. The host integration examples below use their own `scope` fields, defaults and responses. Build new requests against the public schema.
 
 ## General conventions
 
@@ -32,9 +36,9 @@ All tools share the same optional `scope` field structure (the agent never passe
 
 ```json
 {
-  "tenant_id": "qiankun",
-  "workspace": "HMG-AI",
-  "repository": "HMG-DEV-brach",
+  "tenant_id": "demo-tenant",
+  "workspace": "demo",
+  "repository": "reports",
   "branch": "main"
 }
 ```

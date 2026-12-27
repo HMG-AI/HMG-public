@@ -1,42 +1,39 @@
-# HMG Docs — Community Translations / HMG 文档社区翻译
+# HMG documentation · 文档导航
 
-Markdown source of the HMG documentation, organized by locale.
-HMG 文档的 Markdown 源文件，按语言并列存放。
+[English homepage](../README.md) · [中文首页](../README.zh-CN.md) · [Documentation site](https://docs.hmg1ai.com/) · [Releases](https://github.com/HMG-AI/HMG-public/releases/latest)
 
-## Layout / 目录结构
+**Start with a decision that changed.** [Try the two-session example](../examples/continuity.md) to see how a corrected export format reaches the next session. For a first install, pick a quick start below.
 
-| Folder    | Language           |
-|-----------|--------------------|
-| `zh-CN/`  | 简体中文（source of truth / 源语言） |
-| `zh-TW/`  | 繁體中文 |
-| `en/`     | English |
-| `ja/`     | 日本語 |
-| `ko/`     | 한국어 |
-| `ar/`     | العربية |
-| `de/`     | Deutsch |
-| `es/`     | Español |
-| `fr/`     | Français |
-| `hi/`     | हिन्दी |
-| `id/`     | Bahasa Indonesia |
-| `pt-BR/`  | Português (Brasil) |
-| `ru/`     | Русский |
-| `tr/`     | Türkçe |
-| `vi/`     | Tiếng Việt |
+**从一次决定变更开始。** 在[跨会话示例](../examples/continuity.zh-CN.md)中检查导出格式更新后，下一会话能否找回保留的编码要求与待办。首次安装请按语言选择快速上手。
 
-All 15 locales contain the same 13 files with identical file names.
-每个语言都包含相同的 13 个文件，文件名一一对应。
+## Guides · 使用指南
 
-## Contribution rules / 参与规则
+| Language | Start here | Reference chapters |
+| --- | --- | --- |
+| [简体中文](zh-CN/README.md) | [快速上手](zh-CN/quick-start.md) | 简体中文 · 源语言 |
+| [English](en/README.md) | [Quick start](en/quick-start.md) | English |
+| [繁體中文](zh-TW/README.md) | [快速上手](zh-TW/quick-start.md) | 繁體中文 |
+| [日本語](ja/README.md) | [クイックスタート](ja/quick-start.md) | 日本語 |
+| [한국어](ko/README.md) | [빠른 시작](ko/quick-start.md) | English |
+| [العربية](ar/README.md) | [البدء السريع](ar/quick-start.md) | English |
+| [Deutsch](de/README.md) | [Schnelleinstieg](de/quick-start.md) | English |
+| [Español](es/README.md) | [Inicio rápido](es/quick-start.md) | English |
+| [Français](fr/README.md) | [Démarrage rapide](fr/quick-start.md) | English |
+| [हिन्दी](hi/README.md) | [त्वरित शुरुआत](hi/quick-start.md) | English |
+| [Bahasa Indonesia](id/README.md) | [Mulai cepat](id/quick-start.md) | English |
+| [Português do Brasil](pt-BR/README.md) | [Início rápido](pt-BR/quick-start.md) | English |
+| [Русский](ru/README.md) | [Быстрый старт](ru/quick-start.md) | English |
+| [Türkçe](tr/README.md) | [Hızlı başlangıç](tr/quick-start.md) | English |
+| [Tiếng Việt](vi/README.md) | [Bắt đầu nhanh](vi/quick-start.md) | English |
 
-1. Content changes start from `zh-CN/` (the source language), then propagate to translations.
-   内容改动先改 `zh-CN/`（源语言），再同步到各语言翻译。
-2. When translating, keep the same file name and preserve the front matter (`sidebar_position`).
-   翻译时保持文件名一致，并保留 front matter（`sidebar_position`）。
-3. Site UI strings (e.g. "Previous/Next", "On this page") are NOT maintained here —
-   they come from Docusaurus' official `@docusaurus/theme-translations` automatically.
-   站点界面文案（如"上一页/下一页"）不在这里维护，由 Docusaurus 官方翻译包自动提供。
+## Integrations · 集成
 
-## Mapping into the Docusaurus site repo / 与站点仓库的对应关系
+- **Agent** — [Connection guide](en/integration.md) · [接入指南](zh-CN/integration.md) · [MCP schema](../mcp/schemas/tools.json)
+- **SDK** — [Examples](../examples/) · [Python](../sdk-python/) · [TypeScript](../sdk-ts/) · [OpenAPI](../openapi/hmg-server.yaml)
+- **Diagnostics** — [Troubleshooting](en/troubleshooting.md) · [故障排查](zh-CN/troubleshooting.md) · [Issues](https://github.com/HMG-AI/HMG-public/issues)
 
-- `zh-CN/*`  → `docs/`
-- `<locale>/*` → `i18n/<locale>/docusaurus-plugin-content-docs/current/`
+## Translation workflow · 参与翻译
+
+Start content changes in `zh-CN/`, then propagate them to translations. Keep all 13 Markdown filenames, links and front matter in each locale. The site maps `zh-CN/*` to `docs/` and other locales to `i18n/<locale>/docusaurus-plugin-content-docs/current/`. Site interface strings come from Docusaurus translations.
+
+内容先在 `zh-CN/` 修订，再同步各语言。保留每个目录的 13 个 Markdown 文件名、链接和页面元数据。站点界面文字由 Docusaurus 的翻译包提供。详见[贡献指南](../CONTRIBUTING.md)。

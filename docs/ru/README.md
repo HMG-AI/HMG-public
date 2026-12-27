@@ -4,35 +4,32 @@ slug: /catalog
 unlisted: true
 ---
 
-# HMG Guide (English · translated from the zh-CN authoritative source)
+# Руководство по HMG на русском языке
 
-> The zh-CN docs directory is the authoritative source. This translation follows it.
+> Оглавление и раздел «Быстрый старт» доступны на русском языке. Остальные главы пока на английском. Основная версия документации написана на упрощённом китайском (zh-CN).
 
-## Navigation
+## Оглавление
 
-**Guide**
+**Руководства**
 
-1. [Introduction](introduction.md)
-2. [Quick Start](quick-start.md)
-3. [Core Concepts](concepts.md)
-4. [Daily Usage Guide](daily-usage.md)
-5. [Best Practices](best-practices.md)
-6. [Integration](integration.md)
-7. [Troubleshooting](troubleshooting.md)
-8. [FAQ](faq.md)
-9. [Configuration](settings.md)
+1. [Введение](introduction.md)
+2. [Быстрый старт](quick-start.md)
+3. [Основные понятия](concepts.md)
+4. [Повседневная работа](daily-usage.md)
+5. [Рекомендации](best-practices.md)
+6. [Интеграция](integration.md)
+7. [Устранение неполадок](troubleshooting.md)
+8. [Частые вопросы](faq.md)
+9. [Настройка](settings.md)
 
-**Reference**
+**Справочники**
 
-1. [CLI Reference](cli-reference.md)
-2. [MCP Reference](mcp-reference.md)
-3. [SDK Reference](sdk-reference.md)
+1. [Справочник по CLI](cli-reference.md)
+2. [Справочник по MCP](mcp-reference.md)
+3. [Справочник по SDK](sdk-reference.md)
 
-## Reading Paths
+## С чего начать
 
-- First time with HMG → Introduction, Quick Start, Core Concepts
-- Installed and ready for daily use → Daily Usage Guide, Best Practices
-- Connecting an agent → Integration
-- Something went wrong → Troubleshooting
-- Configuration lookup → Configuration
-- Command / tool / API lookup → CLI Reference, MCP Reference, SDK Reference
+- Знакомство с HMG → [Быстрый старт](quick-start.md) → [Основные понятия](concepts.md)
+- После установки → [Повседневная работа](daily-usage.md) → [Рекомендации](best-practices.md)
+- Подключение агента → [Интеграция](integration.md) → [Устранение неполадок](troubleshooting.md)

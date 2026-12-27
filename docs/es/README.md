@@ -4,35 +4,32 @@ slug: /catalog
 unlisted: true
 ---
 
-# HMG Guide (English · translated from the zh-CN authoritative source)
+# Guía de HMG en español
 
-> The zh-CN docs directory is the authoritative source. This translation follows it.
+> El índice y la guía de inicio rápido están en español. Los demás capítulos están en inglés. La versión de referencia es la de chino simplificado (zh-CN).
 
-## Navigation
+## Índice
 
-**Guide**
+**Guías**
 
-1. [Introduction](introduction.md)
-2. [Quick Start](quick-start.md)
-3. [Core Concepts](concepts.md)
-4. [Daily Usage Guide](daily-usage.md)
-5. [Best Practices](best-practices.md)
-6. [Integration](integration.md)
-7. [Troubleshooting](troubleshooting.md)
-8. [FAQ](faq.md)
-9. [Configuration](settings.md)
+1. [Introducción](introduction.md)
+2. [Inicio rápido](quick-start.md)
+3. [Conceptos básicos](concepts.md)
+4. [Uso diario](daily-usage.md)
+5. [Buenas prácticas](best-practices.md)
+6. [Integración](integration.md)
+7. [Solución de problemas](troubleshooting.md)
+8. [Preguntas frecuentes](faq.md)
+9. [Configuración](settings.md)
 
-**Reference**
+**Referencia**
 
-1. [CLI Reference](cli-reference.md)
-2. [MCP Reference](mcp-reference.md)
-3. [SDK Reference](sdk-reference.md)
+1. [Referencia de la CLI](cli-reference.md)
+2. [Referencia de MCP](mcp-reference.md)
+3. [Referencia del SDK](sdk-reference.md)
 
-## Reading Paths
+## Por dónde empezar
 
-- First time with HMG → Introduction, Quick Start, Core Concepts
-- Installed and ready for daily use → Daily Usage Guide, Best Practices
-- Connecting an agent → Integration
-- Something went wrong → Troubleshooting
-- Configuration lookup → Configuration
-- Command / tool / API lookup → CLI Reference, MCP Reference, SDK Reference
+- Primeros pasos → [Inicio rápido](quick-start.md) → [Conceptos básicos](concepts.md)
+- Si ya instalaste HMG → [Uso diario](daily-usage.md) → [Buenas prácticas](best-practices.md)
+- Para conectar un agente → [Integración](integration.md) → [Solución de problemas](troubleshooting.md)
