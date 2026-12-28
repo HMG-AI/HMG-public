@@ -89,6 +89,39 @@ for trailer_key in "${trailer_keys[@]}"; do
   fi
 done
 
+# This routing signal never authorizes a release. The RC verifier must check
+# the signature and the exact assets independently during owner review.
+source_tag="$(sed -n 's/^HMG-Source-Tag: //p' "${trailer_file}")"
+source_sha="$(sed -n 's/^HMG-Source-SHA: //p' "${trailer_file}")"
+readonly rc_source='b351b136be4cf7f11f2d0c6a95f70e663f83e2d9'
+readonly rc_key='ed25519-spki-sha256-10a79fee35f78fbe9542c7a9b639e564dd6c99c7068c7fb3b230084dca670fe2'
+
+if [[ "${source_tag}" == 'v1.8.2-rc.3' ]]; then
+  tree="$(git rev-parse --show-object-format):$(git rev-parse "${promotion_commit}^{tree}")"
+  if [[ "${source_sha}" != "${rc_source}" ]] ||
+     ! grep -Fxq 'HMG-Source-Repository: HMG-AI/HMG' "${trailer_file}" ||
+     ! grep -Eq '^HMG-Workflow-Run: https://github\.com/HMG-AI/HMG/actions/runs/[1-9][0-9]*$' "${trailer_file}" ||
+     ! grep -Eq '^HMG-Asset-Set-SHA256: [0-9a-f]{64}$' "${trailer_file}" ||
+     ! grep -Fxq "HMG-Candidate-Tree: ${tree}" "${trailer_file}" ||
+     ! grep -Fxq "HMG-Provenance-Key-ID: ${rc_key}" "${trailer_file}" ||
+     ! grep -Eq '^HMG-Provenance-Signature-Ed25519: [A-Za-z0-9+/]{85}[AQgw]==$' "${trailer_file}"; then
+    echo 'Invalid CLI release candidate promotion fields.' >&2
+    exit 2
+  fi
+  {
+    echo 'publish=false'
+    echo 'cli_rc=true'
+    echo "promotion_commit=${promotion_commit}"
+  } >> "${GITHUB_OUTPUT}"
+  exit 0
+fi
+
+if [[ ! "${source_tag}" =~ ^v(0|[1-9][0-9]*)\.(0|[1-9][0-9]*)\.(0|[1-9][0-9]*)$ ||
+      "${source_sha}" == "${rc_source}" ]]; then
+  echo 'Unrecognized promotion tag or CLI candidate source in the stable channel.' >&2
+  exit 2
+fi
+
 {
   echo 'publish=true'
   echo "promotion_commit=${promotion_commit}"
