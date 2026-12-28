@@ -99,4 +99,51 @@ if run_classifier \
   exit 1
 fi
 
+# These synthetic fields exercise routing only. They cannot prove a signature.
+rc_tree="$(git rev-parse --show-object-format):$(git rev-parse 'HEAD^{tree}')"
+rc_signature="$(printf 'A%.0s' {1..86})=="
+rc_sha='b351b136be4cf7f11f2d0c6a95f70e663f83e2d9'
+rc_trailers="HMG-Source-Repository: HMG-AI/HMG
+HMG-Source-Tag: v1.8.2-rc.3
+HMG-Source-SHA: ${rc_sha}
+HMG-Workflow-Run: https://github.com/HMG-AI/HMG/actions/runs/123
+HMG-Asset-Set-SHA256: aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa
+HMG-Candidate-Tree: ${rc_tree}
+HMG-Provenance-Key-ID: ed25519-spki-sha256-10a79fee35f78fbe9542c7a9b639e564dd6c99c7068c7fb3b230084dca670fe2
+HMG-Provenance-Signature-Ed25519: ${rc_signature}"
+
+check_candidate() {
+  local name="$1" fields="$2" commit event out
+  git commit --allow-empty --no-gpg-sign -m "chore(public): fixture ${name}" -m "${fields}" >/dev/null
+  git push --quiet origin HEAD:main
+  commit="$(git rev-parse HEAD)"
+  for event in push workflow_dispatch; do
+    out="${fixture_root}/${name}-${event}"
+    if [[ "${name}" == valid* ]]; then
+      run_classifier "${commit}" "${out}" "${out}.summary" "${event}"
+      printf '%s\n' 'publish=false' 'cli_rc=true' "promotion_commit=${commit}" | diff -u - "${out}"
+    elif run_classifier "${commit}" "${out}" "${out}.summary" "${event}" 2>"${out}.err" ||
+         [[ -s "${out}" ]]; then
+      echo "Unexpected routing for ${name} on ${event}." >&2
+      exit 1
+    fi
+  done
+}
+
+check_candidate valid "${rc_trailers}"
+check_candidate valid-dco "${rc_trailers}"$'\nSigned-off-by: Fixture <fixture@example.com>'
+check_candidate unknown-field "${rc_trailers}"$'\nHMG-Other: unexpected'
+check_candidate other-tag "${rc_trailers/v1.8.2-rc.3/v1.8.2-rc.4}"
+check_candidate stable-relabel "${rc_trailers/v1.8.2-rc.3/v1.8.2}"
+check_candidate other-source "${rc_trailers/b351b136/11111111}"
+check_candidate other-repo "${rc_trailers/HMG-AI/other}"
+check_candidate other-workflow "${rc_trailers/github.com/example.org}"
+check_candidate invalid-digest "${rc_trailers/aaaaaaaa/zzzzzzzz}"
+check_candidate invalid-tree "${rc_trailers/"${rc_tree}"/sha1:0000000000000000000000000000000000000000}"
+check_candidate invalid-key "${rc_trailers/10a79fee/00000000}"
+check_candidate unsigned "${rc_trailers%HMG-Provenance-Signature-Ed25519:*}"
+check_candidate blank-signature "${rc_trailers%"${rc_signature}"}"
+check_candidate invalid-signature "${rc_trailers/==/XX}"
+check_candidate duplicate "${rc_trailers}"$'\nHMG-Source-Tag: v1.8.2-rc.3'
+
 echo 'classify-promoted-release fixtures passed'
