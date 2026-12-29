@@ -1,16 +1,21 @@
 <p align="center">
-  <img src="docs/assets/hmg.png" alt="HMG · Holographic Memory Graph" width="100%" />
+  <a href="https://hmg2ai.com/">
+    <picture>
+      <source media="(prefers-color-scheme: dark)" srcset="docs/assets/hmg-dark.png" />
+      <img src="docs/assets/hmg.png" width="240" alt="HMG · Holographic Memory Graph" />
+    </picture>
+  </a>
 </p>
 
 <p align="center">
-  <a href="README.md">English</a> · <a href="docs/README.md">多语言文档</a> · <a href="https://github.com/HMG-AI/HMG-public/releases/latest">下载</a> · <a href="examples/continuity.zh-CN.md">交接演练</a> · <a href="https://docs.hmg1ai.com/">文档站</a>
+  <a href="README.md">English</a> · <a href="https://hmg2ai.com/">官网</a> · <a href="https://hmg2ai.com/playground">在线体验</a> · <a href="https://github.com/HMG-AI/HMG-public/releases/latest">下载</a> · <a href="https://docs.hmg2ai.com/">开发文档</a> · <a href="docs/README.md">多语言文档</a>
 </p>
 
-# 让编程 Agent 接着上一会话的决定工作
+# 会话结束，工作接着走
 
-昨天，报表导出从 CSV 改成了 JSON Lines。今天，另一个 Agent 打开同一分支。它怎么知道**哪条决定变了、哪些约束还有效、哪个测试还没跑**？
+HMG（Holographic Memory Graph）按项目和 Git 分支保存决定、纠正记录与待办。换一个会话或编程助手，仍能查到上次改了什么、为什么改，还有哪些测试没跑。
 
-HMG（Holographic Memory Graph）按项目和分支组织决定、纠正记录与任务交接。新会话可以查到变更依据，再对照代码和测试确认下一步。
+昨天，团队把报表导出格式从 CSV 改成了 JSON Lines。今天，另一个编程助手接手这个分支。**还要用 UTF-8 吗？含换行符的字段测过了吗？** 通过[两次会话的交接演练](examples/continuity.zh-CN.md)，看看它怎样核对这两件事。
 
 [快速上手](#快速上手) · [接入 Agent](docs/zh-CN/integration.md) · [Python](sdk-python/) · [TypeScript](sdk-ts/) · [MCP](mcp/)
 
@@ -75,7 +80,7 @@ hmg init --agent codex --dry-run
 
 ## 文档、反馈和许可
 
-[多语言文档](docs/) · [日常使用](docs/zh-CN/daily-usage.md) · [命令行参考](docs/zh-CN/cli-reference.md) · [常见问题](docs/zh-CN/faq.md) · [官网](https://hmg1ai.com/)
+[多语言文档](docs/) · [日常使用](docs/zh-CN/daily-usage.md) · [命令行参考](docs/zh-CN/cli-reference.md) · [常见问题](docs/zh-CN/faq.md) · [官网](https://hmg2ai.com/)
 
 [提交问题](https://github.com/HMG-AI/HMG-public/issues/new/choose)时请提供最小复现步骤和脱敏日志。安全问题请按[安全政策](SECURITY.md)处理。参与项目请先阅读[贡献指南](CONTRIBUTING.md)和[行为准则](CODE_OF_CONDUCT.md)。
 

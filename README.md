@@ -1,16 +1,21 @@
 <p align="center">
-  <img src="docs/assets/hmg.png" alt="HMG · Holographic Memory Graph" width="100%" />
+  <a href="https://hmg2ai.com/">
+    <picture>
+      <source media="(prefers-color-scheme: dark)" srcset="docs/assets/hmg-dark.png" />
+      <img src="docs/assets/hmg.png" width="240" alt="HMG · Holographic Memory Graph" />
+    </picture>
+  </a>
 </p>
 
 <p align="center">
-  <a href="README.zh-CN.md">简体中文</a> · <a href="docs/README.md">Languages</a> · <a href="https://github.com/HMG-AI/HMG-public/releases/latest">Download</a> · <a href="examples/continuity.md">Try a handoff</a> · <a href="https://docs.hmg1ai.com/">Docs</a>
+  <a href="README.zh-CN.md">简体中文</a> · <a href="https://hmg2ai.com/">Website</a> · <a href="https://hmg2ai.com/playground">Playground</a> · <a href="https://github.com/HMG-AI/HMG-public/releases/latest">Download</a> · <a href="https://docs.hmg2ai.com/">Docs</a> · <a href="docs/README.md">Languages</a>
 </p>
 
-# Branch-aware memory for coding agents
+# Pick up where the last coding session ended
 
-Your team switched the report exporter from CSV to JSON Lines yesterday. Today a new agent opens the branch. **Which format should it implement, what stayed the same, and which test still needs to run?**
+HMG (Holographic Memory Graph) keeps project decisions, corrections and unfinished work together by Git branch. When you switch sessions or coding agents, the next agent can check what changed, why it changed and what still needs testing.
 
-HMG (Holographic Memory Graph) stores decisions, corrections and handoffs across coding sessions. An agent can recover the current decision for its branch, inspect why it changed and check the remaining work against the files in front of it.
+Yesterday, your team switched a report exporter from CSV to JSON Lines. Today, a new agent opens the branch. **Does the UTF-8 requirement still apply? Has anyone tested multiline fields?** [Try the two-session handoff](examples/continuity.md) to see how the agent can check both.
 
 [Quick start](#quick-start) · [Connect an agent](docs/en/integration.md) · [Python](sdk-python/) · [TypeScript](sdk-ts/) · [MCP](mcp/)
 
@@ -75,7 +80,7 @@ The [Community MCP schema](mcp/schemas/tools.json) describes eight tools. The se
 
 ## Documentation and support
 
-[All languages](docs/) · [Daily usage](docs/en/daily-usage.md) · [CLI reference](docs/en/cli-reference.md) · [FAQ](docs/en/faq.md) · [Website](https://hmg1ai.com/)
+[All languages](docs/) · [Daily usage](docs/en/daily-usage.md) · [CLI reference](docs/en/cli-reference.md) · [FAQ](docs/en/faq.md) · [Website](https://hmg2ai.com/)
 
 [Report an issue](https://github.com/HMG-AI/HMG-public/issues/new/choose) with a minimal reproduction and redacted output. Follow the [security policy](SECURITY.md) for vulnerabilities. See [Contributing](CONTRIBUTING.md) and the [Code of Conduct](CODE_OF_CONDUCT.md) before submitting changes.
 
