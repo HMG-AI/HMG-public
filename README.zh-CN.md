@@ -1,8 +1,9 @@
 <p align="center">
   <a href="https://hmg2ai.com/">
     <picture>
+      <source media="(max-width: 640px)" srcset="docs/assets/hmg-compact.png" />
       <source media="(prefers-color-scheme: dark)" srcset="docs/assets/hmg-dark.png" />
-      <img src="docs/assets/hmg.png" width="240" alt="HMG · Holographic Memory Graph" />
+      <img src="docs/assets/hmg.png" width="448" alt="HMG · Holographic Memory Graph" />
     </picture>
   </a>
 </p>
