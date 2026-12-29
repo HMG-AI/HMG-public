@@ -1,0 +1,25 @@
+name: Verify existing CLI archive on Apple silicon
+on:
+  push:
+    branches: [verify/rc3-macos-fresh]
+
+permissions:
+  contents: read
+
+jobs:
+  fresh:
+    if: github.repository == 'HMG-AI/HMG-public' && github.event.repository.private == false
+    runs-on: macos-15
+    timeout-minutes: 8
+    steps:
+      - uses: actions/checkout@9c091bb21b7c1c1d1991bb908d89e4e9dddfe3e0
+        with:
+          persist-credentials: false
+      - name: Check native architecture and install the original archive
+        shell: bash
+        run: |
+          set -euo pipefail
+          sw_vers
+          test "$(uname -sm)" = "Darwin arm64"
+          shasum -a 256 scripts/install.sh scripts/test-fresh-install.py
+          python3 -IB scripts/test-fresh-install.py
