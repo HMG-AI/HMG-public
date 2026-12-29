@@ -6,18 +6,21 @@ sidebar_position: 2
 
 ## تثبيت HMG
 
-للتثبيت لأول مرة، نزّل البرنامج النصي المناسب لنظامك من [صفحة الإصدارات الرسمية](https://github.com/HMG-AI/HMG-public/releases/latest) إلى مجلد فارغ. راجع محتواه قبل تشغيله. إذا كنت تستخدم نسخة مخصصة، فتحقق أولًا مما إذا كان تثبيت النسخة العامة سيكتب فوق تعديلاتك المحلية.
+للتثبيت لأول مرة، نزّل البرنامج النصي المناسب لنظامك من [صفحة الإصدارات الرسمية v1.7.8](https://github.com/HMG-AI/HMG-public/releases/tag/v1.7.8) إلى مجلد فارغ. راجع محتواه قبل تشغيله. إذا كنت تستخدم نسخة مخصصة، فتحقق أولًا مما إذا كان تثبيت النسخة العامة سيكتب فوق تعديلاتك المحلية.
 
 ### macOS / Linux
 
 ```bash
-sh ./install.sh
+HMG_RELEASE_BASE_URL=https://github.com/HMG-AI/HMG-public/releases/download/v1.7.8 sh ./install.sh v1.7.8
 ```
 
 ### Windows PowerShell
 
 ```powershell
-.\install.ps1
+powershell.exe -NoProfile -Command {
+    $env:HMG_RELEASE_BASE_URL = 'https://github.com/HMG-AI/HMG-public/releases/download/v1.7.8'
+    .\install.ps1
+}
 ```
 
 ## التحقق من التثبيت

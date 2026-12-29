@@ -6,18 +6,21 @@ sidebar_position: 2
 
 ## Install HMG
 
-For a new installation, download the script for your platform from the [official releases](https://github.com/HMG-AI/HMG-public/releases/latest) into an empty directory. Read it before running it from that directory. If you use a private or custom build, compare versions and back up your store and configuration first. A public installer could overwrite local changes.
+For a new installation, download the script for your platform from the [v1.7.8 release](https://github.com/HMG-AI/HMG-public/releases/tag/v1.7.8) into an empty directory. Read it before running it from that directory. If you use a private or custom build, compare versions and back up your store and configuration first. A public installer could overwrite local changes.
 
 ### macOS / Linux
 
 ```bash
-sh ./install.sh
+HMG_RELEASE_BASE_URL=https://github.com/HMG-AI/HMG-public/releases/download/v1.7.8 sh ./install.sh v1.7.8
 ```
 
 ### Windows PowerShell
 
 ```powershell
-.\install.ps1
+powershell.exe -NoProfile -Command {
+    $env:HMG_RELEASE_BASE_URL = 'https://github.com/HMG-AI/HMG-public/releases/download/v1.7.8'
+    .\install.ps1
+}
 ```
 
 For a manual CLI download, choose the archive for your operating system and CPU. Check its SHA-256 against `SHA256SUMS.txt` from the same release. That file covers the CLI archives. Verify installer scripts separately.

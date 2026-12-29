@@ -6,18 +6,21 @@ sidebar_position: 2
 
 ## HMG इंस्टॉल करें
 
-पहली बार इंस्टॉल करने के लिए [आधिकारिक रिलीज़](https://github.com/HMG-AI/HMG-public/releases/latest) से अपने सिस्टम की स्क्रिप्ट किसी खाली फ़ोल्डर में डाउनलोड करें। चलाने से पहले स्क्रिप्ट पढ़ें। अगर आप अपना कस्टम संस्करण इस्तेमाल कर रहे हैं, तो पहले जाँचें कि सार्वजनिक संस्करण से आपके बदलाव मिट तो नहीं जाएँगे।
+पहली बार इंस्टॉल करने के लिए [आधिकारिक रिलीज़ v1.7.8](https://github.com/HMG-AI/HMG-public/releases/tag/v1.7.8) से अपने सिस्टम की स्क्रिप्ट किसी खाली फ़ोल्डर में डाउनलोड करें। चलाने से पहले स्क्रिप्ट पढ़ें। अगर आप अपना कस्टम संस्करण इस्तेमाल कर रहे हैं, तो पहले जाँचें कि सार्वजनिक संस्करण से आपके बदलाव मिट तो नहीं जाएँगे।
 
 ### macOS / Linux
 
 ```bash
-sh ./install.sh
+HMG_RELEASE_BASE_URL=https://github.com/HMG-AI/HMG-public/releases/download/v1.7.8 sh ./install.sh v1.7.8
 ```
 
 ### Windows PowerShell
 
 ```powershell
-.\install.ps1
+powershell.exe -NoProfile -Command {
+    $env:HMG_RELEASE_BASE_URL = 'https://github.com/HMG-AI/HMG-public/releases/download/v1.7.8'
+    .\install.ps1
+}
 ```
 
 ## इंस्टॉलेशन जाँचें

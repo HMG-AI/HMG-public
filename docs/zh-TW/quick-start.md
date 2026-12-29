@@ -6,18 +6,21 @@ sidebar_position: 2
 
 ## 安裝 HMG
 
-首次安裝時，請從[官方發行頁面](https://github.com/HMG-AI/HMG-public/releases/latest)下載適用於作業系統的指令碼，存到空白資料夾。先檢閱指令碼，再從該資料夾執行。若已使用內部建置或客製化版本，請先核對版本、備份記憶庫與設定。公開安裝程式可能會覆寫本機變更。
+首次安裝時，請從[官方發行頁面 v1.7.8](https://github.com/HMG-AI/HMG-public/releases/tag/v1.7.8)下載適用於作業系統的指令碼，存到空白資料夾。先檢閱指令碼，再從該資料夾執行。若已使用內部建置或客製化版本，請先核對版本、備份記憶庫與設定。公開安裝程式可能會覆寫本機變更。
 
 ### macOS / Linux
 
 ```bash
-sh ./install.sh
+HMG_RELEASE_BASE_URL=https://github.com/HMG-AI/HMG-public/releases/download/v1.7.8 sh ./install.sh v1.7.8
 ```
 
 ### Windows PowerShell
 
 ```powershell
-.\install.ps1
+powershell.exe -NoProfile -Command {
+    $env:HMG_RELEASE_BASE_URL = 'https://github.com/HMG-AI/HMG-public/releases/download/v1.7.8'
+    .\install.ps1
+}
 ```
 
 手動下載 CLI 壓縮檔時，請依作業系統和處理器架構選擇檔案，並使用同一版本的 `SHA256SUMS.txt` 核對壓縮檔的 SHA-256。該檔案列出的是 CLI 壓縮檔的雜湊值，安裝指令碼需另行驗證。

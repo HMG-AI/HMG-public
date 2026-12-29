@@ -6,18 +6,21 @@ sidebar_position: 2
 
 ## Instalar HMG
 
-Para una instalación nueva, descarga el script de tu plataforma desde las [versiones oficiales](https://github.com/HMG-AI/HMG-public/releases/latest) en una carpeta vacía. Revísalo antes de ejecutarlo. Si usas una compilación personalizada, comprueba primero si la versión pública sobrescribiría tus cambios.
+Para una instalación nueva, descarga el script de tu plataforma desde las [versiones oficiales v1.7.8](https://github.com/HMG-AI/HMG-public/releases/tag/v1.7.8) en una carpeta vacía. Revísalo antes de ejecutarlo. Si usas una compilación personalizada, comprueba primero si la versión pública sobrescribiría tus cambios.
 
 ### macOS / Linux
 
 ```bash
-sh ./install.sh
+HMG_RELEASE_BASE_URL=https://github.com/HMG-AI/HMG-public/releases/download/v1.7.8 sh ./install.sh v1.7.8
 ```
 
 ### Windows PowerShell
 
 ```powershell
-.\install.ps1
+powershell.exe -NoProfile -Command {
+    $env:HMG_RELEASE_BASE_URL = 'https://github.com/HMG-AI/HMG-public/releases/download/v1.7.8'
+    .\install.ps1
+}
 ```
 
 ## Comprobar la instalación

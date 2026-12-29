@@ -6,18 +6,21 @@ sidebar_position: 2
 
 ## HMG 설치
 
-처음 설치할 때는 [공식 릴리스](https://github.com/HMG-AI/HMG-public/releases/latest)에서 운영체제에 맞는 스크립트를 빈 폴더에 다운로드하세요. 실행하기 전에 내용을 확인하세요. 직접 수정한 버전을 사용 중이라면 공개 버전이 기존 변경 사항을 덮어쓸 수 있는지 먼저 확인하세요.
+처음 설치할 때는 [공식 릴리스 v1.7.8](https://github.com/HMG-AI/HMG-public/releases/tag/v1.7.8)에서 운영체제에 맞는 스크립트를 빈 폴더에 다운로드하세요. 실행하기 전에 내용을 확인하세요. 직접 수정한 버전을 사용 중이라면 공개 버전이 기존 변경 사항을 덮어쓸 수 있는지 먼저 확인하세요.
 
 ### macOS / Linux
 
 ```bash
-sh ./install.sh
+HMG_RELEASE_BASE_URL=https://github.com/HMG-AI/HMG-public/releases/download/v1.7.8 sh ./install.sh v1.7.8
 ```
 
 ### Windows PowerShell
 
 ```powershell
-.\install.ps1
+powershell.exe -NoProfile -Command {
+    $env:HMG_RELEASE_BASE_URL = 'https://github.com/HMG-AI/HMG-public/releases/download/v1.7.8'
+    .\install.ps1
+}
 ```
 
 ## 설치 확인
