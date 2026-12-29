@@ -1,6 +1,6 @@
 # Protected public release publisher
 
-`publish-promoted-release.yml` is the sole governed workflow for turning a
+`publish-promoted-release.yml` is the historical governed workflow for turning a
 merged public-export promotion into a final `v*.*.*` release. Ordinary `main`
 commits without HMG promotion trailers are read-only no-ops. The live tag
 ruleset prevents updates and deletion after creation; it does not independently

@@ -681,6 +681,11 @@ jq -e \
   }
 promotion_pr_url="$(jq -r '.[0].html_url' "${associated_pulls}")"
 if [[ "$source_tag" == v1.9.0 ]]; then
+  if [[ "${GITHUB_EVENT_NAME:-}" != workflow_dispatch ||
+        "${GITHUB_WORKFLOW_REF:-}" != 'HMG-AI/HMG-public/.github/workflows/publish-stable-cli.yml@refs/heads/main' ]]; then
+    echo 'v1.9.0 requires a manual run of the dedicated publisher.' >&2
+    exit 2
+  fi
   promotion_pr="$(jq -er '.[0].number' "$associated_pulls")"
   original_head="$(jq -er '.[0].head.sha' "$associated_pulls")"
   [[ "$promotion_pr" =~ ^[1-9][0-9]*$ && "$original_head" =~ ^[0-9a-f]{40}$ ]]
