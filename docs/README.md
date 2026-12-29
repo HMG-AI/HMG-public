@@ -37,3 +37,15 @@
 Start content changes in `zh-CN/`, then propagate them to translations. Keep all 13 Markdown filenames, links and front matter in each locale. The site maps `zh-CN/*` to `docs/` and other locales to `i18n/<locale>/docusaurus-plugin-content-docs/current/`. Site interface strings come from Docusaurus translations.
 
 内容先在 `zh-CN/` 修订，再同步各语言。保留每个目录的 13 个 Markdown 文件名、链接和页面元数据。站点界面文字由 Docusaurus 的翻译包提供。详见[贡献指南](../CONTRIBUTING.md)。
+
+## HMG Lattice · 晶格海马
+
+HMG uses the fourth-generation Lattice seahorse. Choose a mark by its displayed size. Each version uses black on white, including on dark backgrounds.
+
+第四代晶格海马是 HMG 的品牌标志。请按页面上的实际显示尺寸选用，深色背景上也保留白底黑标。
+
+| Logo · 标志 | Where to use it · 使用场景 |
+| --- | --- |
+| [Flagship · 旗舰版](assets/hmg-lattice.png) | Large illustrations and covers · 大幅展示和封面 |
+| [Standard · 标准版](assets/hmg.png) · [Dark background · 深色背景](assets/hmg-dark.png) | Repository headers and documentation · 仓库首页和文档 |
+| [Micro · 微型版](assets/hmg-compact.png) | Narrow layouts · 窄屏横排 |
