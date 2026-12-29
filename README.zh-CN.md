@@ -5,7 +5,7 @@
 </p>
 
 <p align="center">
-  <a href="README.md">English</a> · <a href="https://hmg2ai.com/">官网</a> · <a href="https://hmg2ai.com/playground">在线体验</a> · <a href="docs/zh-CN/quick-start.md#安装-hmg">一键安装</a> · <a href="https://docs.hmg2ai.com/">开发文档</a> · <a href="docs/README.md">多语言文档</a>
+  <a href="README.md">English</a> · <a href="https://hmg2ai.com/">官网</a> · <a href="https://hmg2ai.com/playground">在线体验</a> · <a href="#快速上手">一键安装</a> · <a href="https://docs.hmg2ai.com/">开发文档</a> · <a href="docs/README.md">多语言文档</a>
 </p>
 
 <p align="center">
@@ -14,18 +14,88 @@
 </p>
 
 <p align="center">
-  <a href="docs/zh-CN/quick-start.md#安装-hmg"><strong>一键安装</strong></a> · 请使用新目录和空数据库，不支持覆盖升级或迁移旧库。 <a href="https://github.com/HMG-AI/HMG-public/releases/tag/v1.8.2-rc.3">发行说明与 SHA-256</a>
+  <a href="#快速上手"><strong>一键安装</strong></a> · 请使用新目录和空数据库，不支持覆盖升级或迁移旧库。 <a href="https://github.com/HMG-AI/HMG-public/releases/tag/v1.8.2-rc.3">发行说明与 SHA-256</a>
 </p>
 
 # 会话结束，工作接着走
 
 HMG（Holographic Memory Graph）按项目和 Git 分支保存决定、纠正记录与待办。换一个会话或编程助手，仍能查到上次改了什么、为什么改，还有哪些测试没跑。
 
-昨天，团队把报表导出格式从 CSV 改成了 JSON Lines。今天，另一个编程助手接手这个分支。**还要用 UTF-8 吗？含换行符的字段测过了吗？** 通过[两次会话的交接演练](examples/continuity.zh-CN.md)，看看它怎样核对这两件事。
+[快速上手](#快速上手) · [接入 Agent](#接入-agent) · [Python](sdk-python/) · [TypeScript](sdk-ts/) · [MCP](mcp/)
 
-[快速上手](#快速上手) · [接入 Agent](docs/zh-CN/integration.md) · [Python](sdk-python/) · [TypeScript](sdk-ts/) · [MCP](mcp/)
+## 快速上手
+
+**[Windows x86_64](#windows) · [Linux x86_64 和 macOS ARM64](#linux-和-macos) · [完整安装指南](docs/zh-CN/quick-start.md#安装-hmg)**
+
+选择你的平台，复制并运行第一段完整命令。安装器会校验 SHA-256，在用户主目录下新建 `HMG-1.8.2-rc.3` 并初始化空库，保留现有 `PATH` 和配置。此候选版未提供正式发行签名，仅支持全新安装。
+
+### Windows
+
+在 Windows x86_64 上打开 64 位 PowerShell，无需管理员权限。
+
+```powershell
+& {
+    $ErrorActionPreference = 'Stop'
+    $f = Join-Path ([IO.Path]::GetTempPath()) ("hmg-" + [guid]::NewGuid() + ".ps1")
+    try {
+        Invoke-WebRequest -UseBasicParsing -Uri 'https://raw.githubusercontent.com/HMG-AI/HMG-public/5b5757a5a1ada2861f82cfc9188e4f9bb327982a/scripts/install.ps1' -OutFile $f
+        if ((Get-FileHash -LiteralPath $f -Algorithm SHA256).Hash -ne '8e565c1524dcba04dc5c129f422ce496272eac0941ae9278a70b75fe552fa864') { throw 'SHA-256 mismatch' }
+        & $f
+    } finally {
+        if (Test-Path -LiteralPath $f) { Remove-Item -LiteralPath $f }
+    }
+}
+```
+
+安装完成后，核对版本。
+
+```powershell
+& "$env:USERPROFILE\HMG-1.8.2-rc.3\hmg.ps1" version
+```
+
+### Linux 和 macOS
+
+在 Linux x86_64 或搭载 Apple 芯片的 Mac 上打开终端，以普通用户运行。请勿使用 `sudo`。
+
+```bash
+(
+  set -eu
+  f=$(mktemp)
+  trap 'rm -f "$f"' EXIT
+  curl -qfsSL --proto '=https' -o "$f" https://raw.githubusercontent.com/HMG-AI/HMG-public/5b5757a5a1ada2861f82cfc9188e4f9bb327982a/scripts/install.sh
+  if command -v sha256sum >/dev/null; then sum=$(sha256sum <"$f"); else sum=$(shasum -a 256 <"$f"); fi
+  [ "${sum%% *}" = d6717f7111a4c2b6deeb6bd88f517461d400a1ab4a781dc8637f00d921724c22 ] || exit 1
+  sh "$f"
+)
+```
+
+安装完成后，核对版本。
+
+```bash
+"$HOME/HMG-1.8.2-rc.3/hmg" version
+```
+
+### 接入 Agent
+
+版本输出应为 `hmg 1.8.2-rc.3-community (build b351b136)`。在练习项目中运行对应命令，预览 Codex 配置变更。此步骤不会写入配置。
+
+**Windows PowerShell**
+
+```powershell
+& "$env:USERPROFILE\HMG-1.8.2-rc.3\hmg.ps1" init --agent codex --dry-run
+```
+
+**Linux 和 macOS**
+
+```sh
+"$HOME/HMG-1.8.2-rc.3/hmg" init --agent codex --dry-run
+```
+
+确认预览结果后，按照[接入指南](docs/zh-CN/integration.md)完成配置。
 
 ## 一次决定变更，两个开发会话
+
+昨天，团队把报表导出格式从 CSV 改成了 JSON Lines。今天，另一个编程助手接手这个分支。**还要用 UTF-8 吗？含换行符的字段测过了吗？** 通过[两次会话的交接演练](examples/continuity.zh-CN.md)，看看它怎样核对这两件事。
 
 ![报表格式从 CSV 改为 JSON Lines，UTF-8 编码约束保留。下一会话仍需验证含换行符的字段。](docs/assets/continuity.svg)
 
@@ -39,30 +109,6 @@ HMG（Holographic Memory Graph）按项目和 Git 分支保存决定、纠正记
 [按真实工具参数走一遍完整交接 →](examples/continuity.zh-CN.md)
 
 交接记录保留的是上次会话的陈述。判断工作是否完成，还要核对实际文件和测试结果。自动触发的环节取决于宿主和接入配置，详见[集成指南](docs/zh-CN/integration.md)。
-
-## 快速上手
-
-**1. 全新安装 [HMG CLI v1.8.2-rc.3](docs/zh-CN/quick-start.md#安装-hmg)。** 复制适合本机的整段命令即可完成下载、SHA-256 校验和空库初始化。仅支持 Windows x86_64、Linux x86_64 和 macOS ARM64。此候选版未提供正式发行签名，不支持覆盖升级或迁移旧库。
-
-**2. 核对版本。** 安装器保留原有 PATH 和配置。请使用新目录里的启动器，确认输出包含 `1.8.2-rc.3-community (build b351b136)`。
-
-**3. 预览接入。** 在练习项目中执行下方第二条命令。查看拟改动的配置后再决定是否接入。其他客户端请参考[接入指南](docs/zh-CN/integration.md)。
-
-**macOS / Linux**
-
-```sh
-"$HOME/HMG-1.8.2-rc.3/hmg" version
-"$HOME/HMG-1.8.2-rc.3/hmg" init --agent codex --dry-run
-```
-
-**Windows PowerShell**
-
-```powershell
-& "$env:USERPROFILE\HMG-1.8.2-rc.3\hmg.ps1" version
-& "$env:USERPROFILE\HMG-1.8.2-rc.3\hmg.ps1" init --agent codex --dry-run
-```
-
-**4. 验证接续。** 在测试库中[纠正一次决定并打开新会话](examples/continuity.zh-CN.md)。检查新格式、原编码和未完成事项。结果为空或分支不符时，先核查范围。
 
 ## 开发者入口
 
