@@ -6,18 +6,21 @@ sidebar_position: 2
 
 ## HMG kurulumu
 
-İlk kurulum için [resmî sürümler](https://github.com/HMG-AI/HMG-public/releases/latest) sayfasından sisteminize uygun betiği boş bir klasöre indirin. Çalıştırmadan önce içeriğini inceleyin. Özel bir derleme kullanıyorsanız herkese açık sürümün yerel değişikliklerinizin üzerine yazıp yazmayacağını önce kontrol edin.
+İlk kurulum için [resmî sürümler v1.7.8](https://github.com/HMG-AI/HMG-public/releases/tag/v1.7.8) sayfasından sisteminize uygun betiği boş bir klasöre indirin. Çalıştırmadan önce içeriğini inceleyin. Özel bir derleme kullanıyorsanız herkese açık sürümün yerel değişikliklerinizin üzerine yazıp yazmayacağını önce kontrol edin.
 
 ### macOS / Linux
 
 ```bash
-sh ./install.sh
+HMG_RELEASE_BASE_URL=https://github.com/HMG-AI/HMG-public/releases/download/v1.7.8 sh ./install.sh v1.7.8
 ```
 
 ### Windows PowerShell
 
 ```powershell
-.\install.ps1
+powershell.exe -NoProfile -Command {
+    $env:HMG_RELEASE_BASE_URL = 'https://github.com/HMG-AI/HMG-public/releases/download/v1.7.8'
+    .\install.ps1
+}
 ```
 
 ## Kurulumu doğrulama

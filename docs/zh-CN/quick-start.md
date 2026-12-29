@@ -6,18 +6,21 @@ sidebar_position: 2
 
 ## 安装 HMG
 
-首次安装时，从[官方发布页](https://github.com/HMG-AI/HMG-public/releases/latest)选择与你的系统匹配的脚本，下载到空目录。先阅读脚本，确认后再从该目录执行。若已有私有构建或定制版，先核对版本、备份记忆库与配置。公开安装器可能覆盖本地修改。
+首次安装时，从[官方发布页 v1.7.8](https://github.com/HMG-AI/HMG-public/releases/tag/v1.7.8)选择与你的系统匹配的脚本，下载到空目录。先阅读脚本，确认后再从该目录执行。若已有私有构建或定制版，先核对版本、备份记忆库与配置。公开安装器可能覆盖本地修改。
 
 ### macOS / Linux
 
 ```bash
-sh ./install.sh
+HMG_RELEASE_BASE_URL=https://github.com/HMG-AI/HMG-public/releases/download/v1.7.8 sh ./install.sh v1.7.8
 ```
 
 ### Windows PowerShell
 
 ```powershell
-.\install.ps1
+powershell.exe -NoProfile -Command {
+    $env:HMG_RELEASE_BASE_URL = 'https://github.com/HMG-AI/HMG-public/releases/download/v1.7.8'
+    .\install.ps1
+}
 ```
 
 手动下载 CLI 压缩包时，按操作系统和处理器架构选择文件，用同一版本的 `SHA256SUMS.txt` 核对压缩包的 SHA-256。该文件列出的是 CLI 压缩包的摘要，安装脚本需要单独核验。

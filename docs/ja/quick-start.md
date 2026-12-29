@@ -6,18 +6,21 @@ sidebar_position: 2
 
 ## HMG のインストール
 
-初めてインストールする場合は、[公式リリース](https://github.com/HMG-AI/HMG-public/releases/latest)から環境に合ったスクリプトを空のディレクトリにダウンロードします。内容を確認してから、そのディレクトリで実行してください。社内ビルドや独自の変更を加えたバージョンをお使いの場合は、公開版で変更が上書きされるおそれがあります。事前にバージョンを比較し、ストアと設定をバックアップしてください。
+初めてインストールする場合は、[公式リリース v1.7.8](https://github.com/HMG-AI/HMG-public/releases/tag/v1.7.8)から環境に合ったスクリプトを空のディレクトリにダウンロードします。内容を確認してから、そのディレクトリで実行してください。社内ビルドや独自の変更を加えたバージョンをお使いの場合は、公開版で変更が上書きされるおそれがあります。事前にバージョンを比較し、ストアと設定をバックアップしてください。
 
 ### macOS / Linux
 
 ```bash
-sh ./install.sh
+HMG_RELEASE_BASE_URL=https://github.com/HMG-AI/HMG-public/releases/download/v1.7.8 sh ./install.sh v1.7.8
 ```
 
 ### Windows PowerShell
 
 ```powershell
-.\install.ps1
+powershell.exe -NoProfile -Command {
+    $env:HMG_RELEASE_BASE_URL = 'https://github.com/HMG-AI/HMG-public/releases/download/v1.7.8'
+    .\install.ps1
+}
 ```
 
 CLI を手動でダウンロードする場合は、OS と CPU に合ったアーカイブを選びます。同じリリースの `SHA256SUMS.txt` でアーカイブの SHA-256 を照合してください。このファイルの対象は CLI アーカイブです。インストールスクリプトは別途確認してください。

@@ -5,11 +5,11 @@
 </p>
 
 <p align="center">
-  <a href="README.zh-CN.md">简体中文</a> · <a href="https://hmg2ai.com/">Website</a> · <a href="https://hmg2ai.com/playground">Playground</a> · <a href="https://github.com/HMG-AI/HMG-public/releases/latest">Stable download</a> · <a href="https://docs.hmg2ai.com/">Docs</a> · <a href="docs/README.md">Languages</a>
+  <a href="README.zh-CN.md">简体中文</a> · <a href="https://hmg2ai.com/">Website</a> · <a href="https://hmg2ai.com/playground">Playground</a> · <a href="https://github.com/HMG-AI/HMG-public/releases/tag/v1.7.8">Stable v1.7.8</a> · <a href="https://docs.hmg2ai.com/">Docs</a> · <a href="docs/README.md">Languages</a>
 </p>
 
 <p align="center">
-  <strong>Download HMG CLI v1.8.2-rc.3 · Pre-release · Fresh installs only</strong><br />
+  <strong>Download HMG CLI v1.8.2-rc.3 · Latest release candidate · Fresh installs only</strong><br />
   <a href="https://github.com/HMG-AI/HMG-public/releases/download/v1.8.2-rc.3/hmg-1.8.2-rc.3-x86_64-pc-windows-msvc.zip"><strong>Windows x86_64</strong> (ZIP)</a> · <a href="https://github.com/HMG-AI/HMG-public/releases/download/v1.8.2-rc.3/hmg-1.8.2-rc.3-x86_64-unknown-linux-gnu.tar.gz"><strong>Linux x86_64</strong> (tar.gz)</a> · <a href="https://github.com/HMG-AI/HMG-public/releases/download/v1.8.2-rc.3/hmg-1.8.2-rc.3-aarch64-apple-darwin.tar.gz"><strong>macOS ARM64</strong> (tar.gz)</a>
 </p>
 
@@ -44,14 +44,11 @@ A handoff records what the sender reported. Verify the checkout and test results
 
 Use a disposable project for the example. If you already run a custom build, compare versions and back up your store and configuration before using a public installer.
 
-**1. Install the CLI.** Open the [latest stable release](https://github.com/HMG-AI/HMG-public/releases/latest). Choose the installer for your platform, inspect the downloaded script and run it from the download directory.
+**1. Install the stable CLI.** Download and inspect the script for [v1.7.8](https://github.com/HMG-AI/HMG-public/releases/tag/v1.7.8), then use the [version-specific commands](docs/en/quick-start.md#install-hmg). For the release candidate, download an archive at the top of this page.
 
-| Platform | Installer | Run after review |
-| --- | --- | --- |
-| macOS or Linux | [install.sh](https://github.com/HMG-AI/HMG-public/releases/latest/download/install.sh) | `sh ./install.sh` |
-| Windows PowerShell | [install.ps1](https://github.com/HMG-AI/HMG-public/releases/latest/download/install.ps1) | `.\install.ps1` |
+[macOS / Linux (install.sh)](https://github.com/HMG-AI/HMG-public/releases/download/v1.7.8/install.sh) · [Windows PowerShell (install.ps1)](https://github.com/HMG-AI/HMG-public/releases/download/v1.7.8/install.ps1)
 
-For a manual download of the stable CLI, match your OS and CPU to a CLI archive. Compare its SHA-256 with the entry in `SHA256SUMS.txt` from the **same release**. That file covers the CLI archives. See the [installation guide](docs/en/quick-start.md) for setup and recovery.
+For a manual download of the stable CLI, match your OS and CPU to a CLI archive. Compare its SHA-256 with the entry in `SHA256SUMS.txt` from the **same release**. That file covers the CLI archives.
 
 **2. Check the runtime.** After installation finishes, open a fresh terminal in your project.
 

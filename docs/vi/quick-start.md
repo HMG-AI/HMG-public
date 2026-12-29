@@ -6,18 +6,21 @@ sidebar_position: 2
 
 ## Cài đặt HMG
 
-Khi cài mới, hãy tải tập lệnh cho hệ điều hành của bạn từ [trang phát hành chính thức](https://github.com/HMG-AI/HMG-public/releases/latest) vào một thư mục trống. Đọc nội dung trước khi chạy. Nếu bạn dùng bản tùy chỉnh, hãy kiểm tra xem bản công khai có thể ghi đè các thay đổi cục bộ hay không.
+Khi cài mới, hãy tải tập lệnh cho hệ điều hành của bạn từ [trang phát hành chính thức v1.7.8](https://github.com/HMG-AI/HMG-public/releases/tag/v1.7.8) vào một thư mục trống. Đọc nội dung trước khi chạy. Nếu bạn dùng bản tùy chỉnh, hãy kiểm tra xem bản công khai có thể ghi đè các thay đổi cục bộ hay không.
 
 ### macOS / Linux
 
 ```bash
-sh ./install.sh
+HMG_RELEASE_BASE_URL=https://github.com/HMG-AI/HMG-public/releases/download/v1.7.8 sh ./install.sh v1.7.8
 ```
 
 ### Windows PowerShell
 
 ```powershell
-.\install.ps1
+powershell.exe -NoProfile -Command {
+    $env:HMG_RELEASE_BASE_URL = 'https://github.com/HMG-AI/HMG-public/releases/download/v1.7.8'
+    .\install.ps1
+}
 ```
 
 ## Kiểm tra bản cài đặt

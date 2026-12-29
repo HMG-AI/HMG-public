@@ -5,11 +5,11 @@
 </p>
 
 <p align="center">
-  <a href="README.md">English</a> · <a href="https://hmg2ai.com/">官网</a> · <a href="https://hmg2ai.com/playground">在线体验</a> · <a href="https://github.com/HMG-AI/HMG-public/releases/latest">稳定版下载</a> · <a href="https://docs.hmg2ai.com/">开发文档</a> · <a href="docs/README.md">多语言文档</a>
+  <a href="README.md">English</a> · <a href="https://hmg2ai.com/">官网</a> · <a href="https://hmg2ai.com/playground">在线体验</a> · <a href="https://github.com/HMG-AI/HMG-public/releases/tag/v1.7.8">稳定版 v1.7.8</a> · <a href="https://docs.hmg2ai.com/">开发文档</a> · <a href="docs/README.md">多语言文档</a>
 </p>
 
 <p align="center">
-  <strong>HMG CLI v1.8.2-rc.3 预发布版下载 · 仅支持全新安装</strong><br />
+  <strong>HMG CLI v1.8.2-rc.3 最新候选版下载 · 仅支持全新安装</strong><br />
   <a href="https://github.com/HMG-AI/HMG-public/releases/download/v1.8.2-rc.3/hmg-1.8.2-rc.3-x86_64-pc-windows-msvc.zip"><strong>Windows x86_64</strong> (ZIP)</a> · <a href="https://github.com/HMG-AI/HMG-public/releases/download/v1.8.2-rc.3/hmg-1.8.2-rc.3-x86_64-unknown-linux-gnu.tar.gz"><strong>Linux x86_64</strong> (tar.gz)</a> · <a href="https://github.com/HMG-AI/HMG-public/releases/download/v1.8.2-rc.3/hmg-1.8.2-rc.3-aarch64-apple-darwin.tar.gz"><strong>macOS ARM64</strong> (tar.gz)</a>
 </p>
 
@@ -44,14 +44,11 @@ HMG（Holographic Memory Graph）按项目和 Git 分支保存决定、纠正记
 
 建议在练习项目中完成首次演练。已经使用定制版本的用户，请先核对目标版本并备份记忆库与配置，避免公开安装器覆盖现有程序。
 
-**1. 安装 CLI。** 从[最新稳定版](https://github.com/HMG-AI/HMG-public/releases/latest)下载适合本机的安装脚本，审阅后在下载目录执行。
+**1. 安装稳定版 CLI。** 从[稳定版 v1.7.8](https://github.com/HMG-AI/HMG-public/releases/tag/v1.7.8) 下载适合本机的脚本，审阅后按[安装指南](docs/zh-CN/quick-start.md#安装-hmg)中的命令指定版本。上方的候选版请直接下载压缩包。
 
-| 系统 | 下载 | 执行 |
-| --- | --- | --- |
-| macOS 或 Linux | [install.sh](https://github.com/HMG-AI/HMG-public/releases/latest/download/install.sh) | `sh ./install.sh` |
-| Windows PowerShell | [install.ps1](https://github.com/HMG-AI/HMG-public/releases/latest/download/install.ps1) | `.\install.ps1` |
+[macOS / Linux（install.sh）](https://github.com/HMG-AI/HMG-public/releases/download/v1.7.8/install.sh) · [Windows PowerShell（install.ps1）](https://github.com/HMG-AI/HMG-public/releases/download/v1.7.8/install.ps1)
 
-如需手动下载稳定版，请按系统和处理器架构选择 CLI 压缩包，再用同一发行版的 `SHA256SUMS.txt` 核对压缩包摘要。安装脚本的摘要需另看发布资产。详见[安装指南](docs/zh-CN/quick-start.md)。
+如需手动下载稳定版，请按系统和处理器架构选择 CLI 压缩包，再用同一发行版的 `SHA256SUMS.txt` 核对压缩包摘要。安装脚本的摘要需另看发布资产。
 
 **2. 检查运行状态。** 安装完成后，另开终端进入项目目录。
 

@@ -6,18 +6,21 @@ sidebar_position: 2
 
 ## Memasang HMG
 
-Untuk pemasangan baru, unduh skrip yang sesuai dengan sistem Anda dari [rilis resmi](https://github.com/HMG-AI/HMG-public/releases/latest) ke direktori kosong. Periksa isinya sebelum menjalankannya. Jika Anda memakai versi khusus, pastikan terlebih dahulu apakah versi publik akan menimpa perubahan lokal.
+Untuk pemasangan baru, unduh skrip yang sesuai dengan sistem Anda dari [rilis resmi v1.7.8](https://github.com/HMG-AI/HMG-public/releases/tag/v1.7.8) ke direktori kosong. Periksa isinya sebelum menjalankannya. Jika Anda memakai versi khusus, pastikan terlebih dahulu apakah versi publik akan menimpa perubahan lokal.
 
 ### macOS / Linux
 
 ```bash
-sh ./install.sh
+HMG_RELEASE_BASE_URL=https://github.com/HMG-AI/HMG-public/releases/download/v1.7.8 sh ./install.sh v1.7.8
 ```
 
 ### Windows PowerShell
 
 ```powershell
-.\install.ps1
+powershell.exe -NoProfile -Command {
+    $env:HMG_RELEASE_BASE_URL = 'https://github.com/HMG-AI/HMG-public/releases/download/v1.7.8'
+    .\install.ps1
+}
 ```
 
 ## Memeriksa instalasi
