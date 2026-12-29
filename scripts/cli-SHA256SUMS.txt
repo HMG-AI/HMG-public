@@ -1,0 +1,3 @@
+415c6ce78cd06ff95518b36c2582980fcf137de2e1dec1f9ab82232f923d45c0  hmg-1.8.2-rc.3-x86_64-unknown-linux-gnu.tar.gz
+72e64d2b6074e1c4cfec389b474d0fb1e073894648b88071c64d448c8c585ce9  hmg-1.8.2-rc.3-aarch64-apple-darwin.tar.gz
+9da37d3a69a4991d01b1694e865afc1500b13ac08c1a99bd5b5afac1618b8ecc  hmg-1.8.2-rc.3-x86_64-pc-windows-msvc.zip
