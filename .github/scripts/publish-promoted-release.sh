@@ -8,8 +8,10 @@ readonly target_repository='HMG-AI/HMG-public'
 readonly target_branch='main'
 readonly expected_key_id='ed25519-spki-sha256-10a79fee35f78fbe9542c7a9b639e564dd6c99c7068c7fb3b230084dca670fe2'
 readonly expected_key_fingerprint='10a79fee35f78fbe9542c7a9b639e564dd6c99c7068c7fb3b230084dca670fe2'
-readonly public_key_path=".github/provenance-keys/${expected_key_id}.pem"
 readonly expected_asset_count=17
+# Resolve the reviewed control checkout before changing to the promotion data.
+control_dir="$(cd -- "$(dirname -- "${BASH_SOURCE[0]}")" && pwd -P)"
+readonly cli_stable="${control_dir}/cli_stable.py"
 
 if [[ -z "${PROMOTION_WORKTREE:-}" || \
       "${PROMOTION_WORKTREE}" != /* || \
@@ -102,6 +104,10 @@ verify_lightweight_tag() {
 write_expected_assets() {
   local version="$1"
   local output_file="$2"
+  if [[ "${version}" == '1.9.0' ]]; then
+    python3 -IB "${cli_stable}" names > "${output_file}"
+    return
+  fi
   printf '%s\n' \
     "HMG-Desktop-${version}-aarch64-setup.exe" \
     "HMG-Desktop-${version}-aarch64.dmg" \
@@ -279,32 +285,20 @@ download_assets_by_id() {
   done < "${expected_assets_file}"
 }
 
-verify_local_asset_set() {
+verify_legacy_payload() {
   local asset_dir="$1"
-  local expected_assets_file="$2"
-  local expected_digest="$3"
-  local source_tag="$4"
-  local source_sha="$5"
-  local output_manifest="$6"
+  local source_tag="$2"
+  local source_sha="$3"
+  local output_manifest="$4"
   local version="${source_tag#v}"
-  local actual_assets="${output_manifest}.names"
   local expected_packages="${output_manifest}.packages"
   local checksummed_packages="${output_manifest}.checksummed"
   local expected_desktop_packages="${output_manifest}.desktop-packages"
   local checksummed_desktop_packages="${output_manifest}.desktop-checksummed"
   local checksum_file="${asset_dir}/SHA256SUMS.txt"
   local desktop_checksum_file="${asset_dir}/HMG-Desktop-SHA256SUMS.txt"
-  local entry_count last_byte computed_digest asset_name asset_digest
+  local last_byte
   local -r checksum_line_pattern='^[0-9a-f]{64}  ([A-Za-z0-9._-]+)$'
-
-  entry_count="$(find "${asset_dir}" -mindepth 1 -maxdepth 1 | wc -l)"
-  if ((entry_count != expected_asset_count)); then
-    echo "Release asset directory must contain exactly ${expected_asset_count} entries." >&2
-    return 1
-  fi
-  find "${asset_dir}" -mindepth 1 -maxdepth 1 -type f -printf '%f\n' \
-    | LC_ALL=C sort > "${actual_assets}"
-  diff -u "${expected_assets_file}" "${actual_assets}"
 
   printf '%s\n' \
     "hmg-${version}-aarch64-apple-darwin.tar.gz" \
@@ -397,6 +391,38 @@ verify_local_asset_set() {
     .[0].update_command == "hmg update" and
     .[0].sha256sums_url == ("https://github.com/HMG-AI/HMG-public/releases/download/" + $tag + "/SHA256SUMS.txt")
   ' "${asset_dir}/version.json" >/dev/null
+}
+
+verify_local_asset_set() {
+  local asset_dir="$1"
+  local expected_assets_file="$2"
+  local expected_digest="$3"
+  local source_tag="$4"
+  local source_sha="$5"
+  local output_manifest="$6"
+  local actual_assets="${output_manifest}.names"
+  local entry_count computed_digest asset_name asset_digest
+
+  entry_count="$(find "${asset_dir}" -mindepth 1 -maxdepth 1 | wc -l)"
+  if ((entry_count != expected_asset_count)); then
+    echo "Release asset directory must contain exactly ${expected_asset_count} entries." >&2
+    return 1
+  fi
+  find "${asset_dir}" -mindepth 1 -maxdepth 1 -type f -printf '%f\n' \
+    | LC_ALL=C sort > "${actual_assets}"
+  diff -u "${expected_assets_file}" "${actual_assets}"
+
+  if [[ "${source_tag}" == 'v1.9.0' ]]; then
+    local verified_digest
+    verified_digest="$(python3 -IB "${cli_stable}" verify \
+      "${asset_dir}" "${source_sha}" "${workflow_run}")" || return 1
+    if [[ "${verified_digest}" != "${expected_digest}" ]]; then
+      echo 'The verified CLI snapshot differs from signed promotion provenance.' >&2
+      return 1
+    fi
+  else
+    verify_legacy_payload "${asset_dir}" "${source_tag}" "${source_sha}" "${output_manifest}"
+  fi
 
   : > "${output_manifest}"
   while IFS= read -r asset_name; do
@@ -583,6 +609,11 @@ if [[ "${promotion_tree}" != "${candidate_tree}" ]]; then
   echo 'The protected-main commit tree differs from the signed candidate tree.' >&2
   exit 2
 fi
+if [[ "${source_tag}" == 'v1.9.0' ]]; then
+  readonly public_key_path="${control_dir}/../provenance-keys/${expected_key_id}.pem"
+else
+  readonly public_key_path=".github/provenance-keys/${expected_key_id}.pem"
+fi
 if [[ ! -f "${public_key_path}" ]]; then
   echo 'The reviewed promotion verification key is missing.' >&2
   exit 2
@@ -649,6 +680,29 @@ jq -e \
     exit 2
   }
 promotion_pr_url="$(jq -r '.[0].html_url' "${associated_pulls}")"
+if [[ "$source_tag" == v1.9.0 ]]; then
+  if [[ "${GITHUB_EVENT_NAME:-}" != workflow_dispatch ||
+        "${GITHUB_WORKFLOW_REF:-}" != 'HMG-AI/HMG-public/.github/workflows/publish-stable-cli.yml@refs/heads/main' ]]; then
+    echo 'v1.9.0 requires a manual run of the dedicated publisher.' >&2
+    exit 2
+  fi
+  promotion_pr="$(jq -er '.[0].number' "$associated_pulls")"
+  original_head="$(jq -er '.[0].head.sha' "$associated_pulls")"
+  [[ "$promotion_pr" =~ ^[1-9][0-9]*$ && "$original_head" =~ ^[0-9a-f]{40}$ ]]
+  # A rebase changes the commit id. Bind the owner's review to both the PR
+  # head and the exact tree verified against the promotion signature above.
+  original_tree="$(api_json "repos/${target_repository}/git/commits/${original_head}" | jq -er '.tree.sha')"
+  [[ "$original_tree" == "$(git rev-parse "${PROMOTION_COMMIT}^{tree}")" ]]
+  gh api --paginate --slurp \
+    "repos/${target_repository}/pulls/${promotion_pr}/reviews?per_page=100" |
+    jq -e --arg head "$original_head" '
+      flatten | map(select(.user.id == 268835072 and .user.login == "monkseekee-max" and
+        (.state == "APPROVED" or .state == "CHANGES_REQUESTED" or .state == "DISMISSED"))) |
+      sort_by(.submitted_at, .id) | last |
+      .state == "APPROVED" and .commit_id == $head
+    ' >/dev/null || { echo "The owner must approve this exact CLI release." >&2; exit 2; }
+fi
+
 
 version="${source_tag#v}"
 if ! cmp -s VERSION <(printf '%s\n' "${version}"); then

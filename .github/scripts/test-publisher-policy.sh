@@ -155,3 +155,4 @@ echo 'publish-promoted-release static policy checks passed'
 
 # Require the separate CLI preview contract without changing the stable asset checks.
 python3 -B "${script_dir}/test_cli_rc.py"
+python3 -B "${script_dir}/test_cli_stable.py"
