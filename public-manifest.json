@@ -13,16 +13,47 @@
     "repository": "https://github.com/HMG-AI/HMG-public",
     "releases": "https://github.com/HMG-AI/HMG-public/releases",
     "pricing": "https://hmg1ai.com/pricing",
-    "install_script": "https://github.com/HMG-AI/HMG-public/releases/latest/download/install.sh",
-    "install_ps1": "https://github.com/HMG-AI/HMG-public/releases/latest/download/install.ps1"
+    "install_script": "https://raw.githubusercontent.com/HMG-AI/HMG-public/main/scripts/install.sh",
+    "install_ps1": "https://raw.githubusercontent.com/HMG-AI/HMG-public/main/scripts/install.ps1"
   },
   "download": {
-    "release_primary": "https://github.com/HMG-AI/HMG-public/releases/latest/download",
-    "mirrors": [
-      "https://hmg1ai.com/releases/latest/download",
-      "https://hmg2ai.com/releases/latest/download"
-    ],
-    "sha256sums_url": "https://github.com/HMG-AI/HMG-public/releases/latest/download/SHA256SUMS.txt"
+    "version": "1.8.2-rc.3",
+    "channel": "rc",
+    "tag": "v1.8.2-rc.3",
+    "install_mode": "fresh-only",
+    "source_sha": "b351b136be4cf7f11f2d0c6a95f70e663f83e2d9",
+    "release_primary": "https://github.com/HMG-AI/HMG-public/releases/download/v1.8.2-rc.3",
+    "mirrors": [],
+    "sha256sums_url": "https://raw.githubusercontent.com/HMG-AI/HMG-public/main/scripts/cli-SHA256SUMS.txt",
+    "targets": {
+      "aarch64-apple-darwin": {
+        "archive": "hmg-1.8.2-rc.3-aarch64-apple-darwin.tar.gz",
+        "sha256": "72e64d2b6074e1c4cfec389b474d0fb1e073894648b88071c64d448c8c585ce9",
+        "members": {
+          "hmg": "6d48a265078396daa619cd37795666c77a992da327773ab5d97a7b5ba3d835d6",
+          "hmg-hook-worker": "351debb0853ba98136d8207d26a0a9855d326298fd99c3c78f62af92ed21775d",
+          "hmg-server": "4c7a11ed3fb8953a4e1b433fe843b8c47599ae297f8e4702f9c5ac9a13b26dfb"
+        }
+      },
+      "x86_64-pc-windows-msvc": {
+        "archive": "hmg-1.8.2-rc.3-x86_64-pc-windows-msvc.zip",
+        "sha256": "9da37d3a69a4991d01b1694e865afc1500b13ac08c1a99bd5b5afac1618b8ecc",
+        "members": {
+          "hmg-hook-worker.exe": "7a1a9a00d4d546d6c8a016397cf839925b5c252fe27f7fd5cfc9f3b876b36d4f",
+          "hmg-server.exe": "a4488961310a1d5d35d99ca7b498df2a98282fba73911c832513a2ee9596295d",
+          "hmg.exe": "85c48850230d01536736d7089b9472769f20627272d0c94881b36500b1c3a81b"
+        }
+      },
+      "x86_64-unknown-linux-gnu": {
+        "archive": "hmg-1.8.2-rc.3-x86_64-unknown-linux-gnu.tar.gz",
+        "sha256": "415c6ce78cd06ff95518b36c2582980fcf137de2e1dec1f9ab82232f923d45c0",
+        "members": {
+          "hmg": "e82363705ee52375565ace6e0861fa48aac2609fec3ab86cc76976e2a5e9065c",
+          "hmg-hook-worker": "9bdbe1981d62b0e4d378e8c4aa3d0c8855b9284da8edb02bc7e2b8b8780aa9f5",
+          "hmg-server": "53553a5356daaa081f5c736bf8b2210c5f459fc7fdf3cb44554bbff55565eb54"
+        }
+      }
+    }
   },
   "platforms": [
     "linux-x86_64",
