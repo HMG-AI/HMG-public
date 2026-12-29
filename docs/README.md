@@ -1,6 +1,6 @@
 # HMG documentation · 文档导航
 
-[English homepage](../README.md) · [中文首页](../README.zh-CN.md) · [Documentation site](https://docs.hmg1ai.com/) · [Releases](https://github.com/HMG-AI/HMG-public/releases/latest)
+[English homepage](../README.md) · [中文首页](../README.zh-CN.md) · [HMG](https://hmg2ai.com/) · [Documentation site](https://docs.hmg2ai.com/) · [Releases](https://github.com/HMG-AI/HMG-public/releases/latest)
 
 **Start with a decision that changed.** [Try the two-session example](../examples/continuity.md) to see how a corrected export format reaches the next session. For a first install, pick a quick start below.
 
