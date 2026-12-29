@@ -6,36 +6,55 @@ sidebar_position: 2
 
 ## Cài đặt HMG
 
-Khi cài mới, hãy tải tập lệnh cho hệ điều hành của bạn từ [trang phát hành chính thức v1.7.8](https://github.com/HMG-AI/HMG-public/releases/tag/v1.7.8) vào một thư mục trống. Đọc nội dung trước khi chạy. Nếu bạn dùng bản tùy chỉnh, hãy kiểm tra xem bản công khai có thể ghi đè các thay đổi cục bộ hay không.
+[HMG CLI v1.8.2-rc.3](https://github.com/HMG-AI/HMG-public/releases/tag/v1.8.2-rc.3) · Linux x86_64 · macOS ARM64 · Windows x86_64
+
+Cài bản ứng viên phát hành CLI mới nhất vào thư mục mới với cơ sở dữ liệu trống. Bản này không có chữ ký phát hành chính thức và không hỗ trợ nâng cấp hoặc di chuyển dữ liệu.
 
 ### macOS / Linux
 
 ```bash
-HMG_RELEASE_BASE_URL=https://github.com/HMG-AI/HMG-public/releases/download/v1.7.8 sh ./install.sh v1.7.8
+(
+  set -eu
+  f=$(mktemp)
+  trap 'rm -f "$f"' EXIT
+  curl -qfsSL --proto '=https' -o "$f" https://raw.githubusercontent.com/HMG-AI/HMG-public/5b5757a5a1ada2861f82cfc9188e4f9bb327982a/scripts/install.sh
+  if command -v sha256sum >/dev/null; then sum=$(sha256sum <"$f"); else sum=$(shasum -a 256 <"$f"); fi
+  [ "${sum%% *}" = d6717f7111a4c2b6deeb6bd88f517461d400a1ab4a781dc8637f00d921724c22 ] || exit 1
+  sh "$f"
+)
 ```
 
 ### Windows PowerShell
 
 ```powershell
-powershell.exe -NoProfile -Command {
-    $env:HMG_RELEASE_BASE_URL = 'https://github.com/HMG-AI/HMG-public/releases/download/v1.7.8'
-    .\install.ps1
+& {
+    $ErrorActionPreference = 'Stop'
+    $f = Join-Path ([IO.Path]::GetTempPath()) ("hmg-" + [guid]::NewGuid() + ".ps1")
+    try {
+        Invoke-WebRequest -UseBasicParsing -Uri 'https://raw.githubusercontent.com/HMG-AI/HMG-public/5b5757a5a1ada2861f82cfc9188e4f9bb327982a/scripts/install.ps1' -OutFile $f
+        if ((Get-FileHash -LiteralPath $f -Algorithm SHA256).Hash -ne '8e565c1524dcba04dc5c129f422ce496272eac0941ae9278a70b75fe552fa864') { throw 'SHA-256 mismatch' }
+        & $f
+    } finally {
+        if (Test-Path -LiteralPath $f) { Remove-Item -LiteralPath $f }
+    }
 }
 ```
 
 ## Kiểm tra bản cài đặt
 
-Trình cài đặt chuẩn bị môi trường chạy và khởi động dịch vụ nền. Trên Windows, hãy đợi mọi thao tác bị hoãn hoàn tất. Sau đó mở một cửa sổ dòng lệnh mới.
+Kiểm tra xem phiên bản hiển thị có phải là `1.8.2-rc.3` hay không. Trong các ví dụ tiếp theo, thay `hmg` bằng lệnh khởi chạy môi trường biệt lập cho nền tảng của bạn.
+
+**macOS / Linux**
 
 ```bash
-hmg version
-hmg doctor
-hmg daemon status
+"$HOME/HMG-1.8.2-rc.3/hmg" version
 ```
 
-Nếu quá trình thiết lập chưa hoàn tất, hãy xem trước các thay đổi bằng `hmg setup --dry-run`. Chỉ chạy `hmg setup` khi cần sửa lỗi cài đặt, rồi kiểm tra lại.
+**Windows PowerShell**
 
-[Khắc phục sự cố](troubleshooting.md#install-failure)
+```powershell
+& "$env:USERPROFILE\HMG-1.8.2-rc.3\hmg.ps1" version
+```
 
 ## Kết nối tác tử
 
@@ -64,7 +83,8 @@ hmg recall "Chúng ta xuất dữ liệu theo định dạng nào?"
 
 ## Tài khoản và bảo trì
 
-Các tính năng cơ bản không yêu cầu đăng nhập. `hmg login` xác minh tài khoản qua mạng. `hmg update` bắt đầu cập nhật lên bản công khai. Hãy sao lưu dữ liệu trước. Để gỡ cài đặt, xóa thư mục chương trình và mục tương ứng trong `PATH`. Dữ liệu cục bộ được lưu riêng và vẫn còn sau khi gỡ.
+- Các tính năng cơ bản không yêu cầu đăng nhập. `hmg login` xác minh tài khoản qua mạng.
+- Để quay lại môi trường cũ, hãy ngừng dùng trình khởi chạy này. Đừng xóa thư mục cài đặt vì thư mục này chứa cơ sở dữ liệu của bạn.
 
 ---
 

@@ -6,36 +6,55 @@ sidebar_position: 2
 
 ## HMG kurulumu
 
-İlk kurulum için [resmî sürümler v1.7.8](https://github.com/HMG-AI/HMG-public/releases/tag/v1.7.8) sayfasından sisteminize uygun betiği boş bir klasöre indirin. Çalıştırmadan önce içeriğini inceleyin. Özel bir derleme kullanıyorsanız herkese açık sürümün yerel değişikliklerinizin üzerine yazıp yazmayacağını önce kontrol edin.
+[HMG CLI v1.8.2-rc.3](https://github.com/HMG-AI/HMG-public/releases/tag/v1.8.2-rc.3) · Linux x86_64 · macOS ARM64 · Windows x86_64
+
+En son CLI sürüm adayını yeni bir dizine boş bir veritabanıyla kurun. Bu sürümün resmî dağıtım imzası yoktur. Yükseltme ve veri taşıma desteklenmez.
 
 ### macOS / Linux
 
 ```bash
-HMG_RELEASE_BASE_URL=https://github.com/HMG-AI/HMG-public/releases/download/v1.7.8 sh ./install.sh v1.7.8
+(
+  set -eu
+  f=$(mktemp)
+  trap 'rm -f "$f"' EXIT
+  curl -qfsSL --proto '=https' -o "$f" https://raw.githubusercontent.com/HMG-AI/HMG-public/5b5757a5a1ada2861f82cfc9188e4f9bb327982a/scripts/install.sh
+  if command -v sha256sum >/dev/null; then sum=$(sha256sum <"$f"); else sum=$(shasum -a 256 <"$f"); fi
+  [ "${sum%% *}" = d6717f7111a4c2b6deeb6bd88f517461d400a1ab4a781dc8637f00d921724c22 ] || exit 1
+  sh "$f"
+)
 ```
 
 ### Windows PowerShell
 
 ```powershell
-powershell.exe -NoProfile -Command {
-    $env:HMG_RELEASE_BASE_URL = 'https://github.com/HMG-AI/HMG-public/releases/download/v1.7.8'
-    .\install.ps1
+& {
+    $ErrorActionPreference = 'Stop'
+    $f = Join-Path ([IO.Path]::GetTempPath()) ("hmg-" + [guid]::NewGuid() + ".ps1")
+    try {
+        Invoke-WebRequest -UseBasicParsing -Uri 'https://raw.githubusercontent.com/HMG-AI/HMG-public/5b5757a5a1ada2861f82cfc9188e4f9bb327982a/scripts/install.ps1' -OutFile $f
+        if ((Get-FileHash -LiteralPath $f -Algorithm SHA256).Hash -ne '8e565c1524dcba04dc5c129f422ce496272eac0941ae9278a70b75fe552fa864') { throw 'SHA-256 mismatch' }
+        & $f
+    } finally {
+        if (Test-Path -LiteralPath $f) { Remove-Item -LiteralPath $f }
+    }
 }
 ```
 
 ## Kurulumu doğrulama
 
-Kurulum betiği çalışma ortamını hazırlar ve arka plan hizmetini başlatır. Windows’ta ertelenen işlemlerin de tamamlanmasını bekleyin. Ardından yeni bir terminal açın.
+Sürümün `1.8.2-rc.3` olduğunu doğrulayın. Sonraki örneklerde `hmg` yerine platformunuza uygun yalıtılmış ortam başlatıcısını kullanın.
+
+**macOS / Linux**
 
 ```bash
-hmg version
-hmg doctor
-hmg daemon status
+"$HOME/HMG-1.8.2-rc.3/hmg" version
 ```
 
-Kurulum yarım kaldıysa `hmg setup --dry-run` ile planlanan değişiklikleri inceleyin. Yalnızca onarım gerekiyorsa `hmg setup` komutunu çalıştırıp kontrolleri tekrarlayın.
+**Windows PowerShell**
 
-[Sorun giderme](troubleshooting.md#install-failure)
+```powershell
+& "$env:USERPROFILE\HMG-1.8.2-rc.3\hmg.ps1" version
+```
 
 ## Ajan bağlama
 
@@ -64,7 +83,8 @@ hmg recall "Dışa aktarma biçimimiz nedir?"
 
 ## Hesap ve bakım
 
-Temel işlevler için oturum açmanız gerekmez. `hmg login` hesabınızı çevrimiçi doğrular. `hmg update` herkese açık sürüme güncellemeyi başlatır. Önce verilerinizi yedekleyin. HMG’yi kaldırmak için kurulum klasörünü ve `PATH` içindeki ilgili girdiyi silin. Ayrı tutulan yerel veriler korunur.
+- Temel işlevler için oturum açmanız gerekmez. `hmg login` hesabınızı çevrimiçi doğrular.
+- Önceki ortama dönmek için bu başlatıcıyı kullanmayı bırakın. Veritabanınız kurulum dizininde saklandığından bu dizini silmeyin.
 
 ---
 

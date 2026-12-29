@@ -6,37 +6,55 @@ sidebar_position: 2
 
 ## Install HMG
 
-For a new installation, download the script for your platform from the [v1.7.8 release](https://github.com/HMG-AI/HMG-public/releases/tag/v1.7.8) into an empty directory. Read it before running it from that directory. If you use a private or custom build, compare versions and back up your store and configuration first. A public installer could overwrite local changes.
+[HMG CLI v1.8.2-rc.3](https://github.com/HMG-AI/HMG-public/releases/tag/v1.8.2-rc.3) · Linux x86_64 · macOS ARM64 · Windows x86_64
+
+Install the latest CLI candidate in a new directory with an empty database. This build has no production release signature and does not support upgrades or migration.
 
 ### macOS / Linux
 
 ```bash
-HMG_RELEASE_BASE_URL=https://github.com/HMG-AI/HMG-public/releases/download/v1.7.8 sh ./install.sh v1.7.8
+(
+  set -eu
+  f=$(mktemp)
+  trap 'rm -f "$f"' EXIT
+  curl -qfsSL --proto '=https' -o "$f" https://raw.githubusercontent.com/HMG-AI/HMG-public/5b5757a5a1ada2861f82cfc9188e4f9bb327982a/scripts/install.sh
+  if command -v sha256sum >/dev/null; then sum=$(sha256sum <"$f"); else sum=$(shasum -a 256 <"$f"); fi
+  [ "${sum%% *}" = d6717f7111a4c2b6deeb6bd88f517461d400a1ab4a781dc8637f00d921724c22 ] || exit 1
+  sh "$f"
+)
 ```
 
 ### Windows PowerShell
 
 ```powershell
-powershell.exe -NoProfile -Command {
-    $env:HMG_RELEASE_BASE_URL = 'https://github.com/HMG-AI/HMG-public/releases/download/v1.7.8'
-    .\install.ps1
+& {
+    $ErrorActionPreference = 'Stop'
+    $f = Join-Path ([IO.Path]::GetTempPath()) ("hmg-" + [guid]::NewGuid() + ".ps1")
+    try {
+        Invoke-WebRequest -UseBasicParsing -Uri 'https://raw.githubusercontent.com/HMG-AI/HMG-public/5b5757a5a1ada2861f82cfc9188e4f9bb327982a/scripts/install.ps1' -OutFile $f
+        if ((Get-FileHash -LiteralPath $f -Algorithm SHA256).Hash -ne '8e565c1524dcba04dc5c129f422ce496272eac0941ae9278a70b75fe552fa864') { throw 'SHA-256 mismatch' }
+        & $f
+    } finally {
+        if (Test-Path -LiteralPath $f) { Remove-Item -LiteralPath $f }
+    }
 }
 ```
 
-For a manual CLI download, choose the archive for your operating system and CPU. Check its SHA-256 against `SHA256SUMS.txt` from the same release. That file covers the CLI archives. Verify installer scripts separately.
-
 ## Check the installation
 
-The installer detects your platform, configures `PATH`, prepares the runtime and starts the background service. On Windows, wait for any deferred switch to finish. Open a fresh terminal in your test project.
+Check for `1.8.2-rc.3`. In the examples below, replace `hmg` with the isolated launcher for your platform.
+
+**macOS / Linux**
 
 ```bash
-hmg version
-hmg doctor
-hmg daemon status
-git branch --show-current
+"$HOME/HMG-1.8.2-rc.3/hmg" version
 ```
 
-`hmg doctor` checks the core, store and integrations. On a new installation it may list agents you have yet to connect. If runtime setup is incomplete, preview the changes with `hmg setup --dry-run`. Run `hmg setup` only if a repair is needed, then repeat the checks. See [Install failure](troubleshooting.md#install-failure).
+**Windows PowerShell**
+
+```powershell
+& "$env:USERPROFILE\HMG-1.8.2-rc.3\hmg.ps1" version
+```
 
 ## Connect an agent
 
@@ -74,8 +92,7 @@ Check that the current format is JSON Lines and the encoding is still UTF-8. If 
 ## Account and maintenance
 
 - Basic memory features work without signing in. `hmg login` verifies your account and plan online.
-- `hmg update` starts an update to the public release. To specify an installer source, use `hmg update --installer-url <URL>` with a verified official URL.
-- To uninstall, remove the HMG program files and their entry in `PATH`. A separately stored memory database remains on disk.
+- To roll back, stop using this launcher. Keep the installation directory because it contains your database.
 
 ---
 

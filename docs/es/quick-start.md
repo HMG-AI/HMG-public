@@ -6,36 +6,55 @@ sidebar_position: 2
 
 ## Instalar HMG
 
-Para una instalación nueva, descarga el script de tu plataforma desde las [versiones oficiales v1.7.8](https://github.com/HMG-AI/HMG-public/releases/tag/v1.7.8) en una carpeta vacía. Revísalo antes de ejecutarlo. Si usas una compilación personalizada, comprueba primero si la versión pública sobrescribiría tus cambios.
+[HMG CLI v1.8.2-rc.3](https://github.com/HMG-AI/HMG-public/releases/tag/v1.8.2-rc.3) · Linux x86_64 · macOS ARM64 · Windows x86_64
+
+Instala la última versión candidata de la CLI en un directorio nuevo con una base de datos vacía. No tiene firma oficial de distribución ni permite actualizaciones o migraciones.
 
 ### macOS / Linux
 
 ```bash
-HMG_RELEASE_BASE_URL=https://github.com/HMG-AI/HMG-public/releases/download/v1.7.8 sh ./install.sh v1.7.8
+(
+  set -eu
+  f=$(mktemp)
+  trap 'rm -f "$f"' EXIT
+  curl -qfsSL --proto '=https' -o "$f" https://raw.githubusercontent.com/HMG-AI/HMG-public/5b5757a5a1ada2861f82cfc9188e4f9bb327982a/scripts/install.sh
+  if command -v sha256sum >/dev/null; then sum=$(sha256sum <"$f"); else sum=$(shasum -a 256 <"$f"); fi
+  [ "${sum%% *}" = d6717f7111a4c2b6deeb6bd88f517461d400a1ab4a781dc8637f00d921724c22 ] || exit 1
+  sh "$f"
+)
 ```
 
 ### Windows PowerShell
 
 ```powershell
-powershell.exe -NoProfile -Command {
-    $env:HMG_RELEASE_BASE_URL = 'https://github.com/HMG-AI/HMG-public/releases/download/v1.7.8'
-    .\install.ps1
+& {
+    $ErrorActionPreference = 'Stop'
+    $f = Join-Path ([IO.Path]::GetTempPath()) ("hmg-" + [guid]::NewGuid() + ".ps1")
+    try {
+        Invoke-WebRequest -UseBasicParsing -Uri 'https://raw.githubusercontent.com/HMG-AI/HMG-public/5b5757a5a1ada2861f82cfc9188e4f9bb327982a/scripts/install.ps1' -OutFile $f
+        if ((Get-FileHash -LiteralPath $f -Algorithm SHA256).Hash -ne '8e565c1524dcba04dc5c129f422ce496272eac0941ae9278a70b75fe552fa864') { throw 'SHA-256 mismatch' }
+        & $f
+    } finally {
+        if (Test-Path -LiteralPath $f) { Remove-Item -LiteralPath $f }
+    }
 }
 ```
 
 ## Comprobar la instalación
 
-El instalador prepara el entorno e inicia el servicio en segundo plano. En Windows, espera a que termine cualquier operación pendiente. Abre una terminal nueva.
+Comprueba que aparezca `1.8.2-rc.3`. En los ejemplos siguientes, sustituye `hmg` por el lanzador del entorno aislado de tu plataforma.
+
+**macOS / Linux**
 
 ```bash
-hmg version
-hmg doctor
-hmg daemon status
+"$HOME/HMG-1.8.2-rc.3/hmg" version
 ```
 
-Si la configuración quedó incompleta, revisa los cambios con `hmg setup --dry-run`. Ejecuta `hmg setup` solo si hace falta reparar la instalación y repite las comprobaciones.
+**Windows PowerShell**
 
-[Solución de problemas](troubleshooting.md#install-failure)
+```powershell
+& "$env:USERPROFILE\HMG-1.8.2-rc.3\hmg.ps1" version
+```
 
 ## Conectar un agente
 
@@ -64,7 +83,8 @@ hmg recall "¿Qué formato de exportación usamos?"
 
 ## Cuenta y mantenimiento
 
-Las funciones básicas no requieren una cuenta. `hmg login` verifica la cuenta en línea. `hmg update` inicia la actualización a la versión pública. Haz una copia de seguridad antes. Para desinstalar, elimina la carpeta del programa y su entrada en `PATH`. Los datos locales se conservan por separado.
+- Las funciones básicas no requieren una cuenta. `hmg login` verifica la cuenta en línea.
+- Para volver al entorno anterior, deja de usar este lanzador. Conserva el directorio de instalación porque contiene tu base de datos.
 
 ---
 

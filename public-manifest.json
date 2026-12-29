@@ -13,8 +13,8 @@
     "repository": "https://github.com/HMG-AI/HMG-public",
     "releases": "https://github.com/HMG-AI/HMG-public/releases",
     "pricing": "https://hmg1ai.com/pricing",
-    "install_script": "https://raw.githubusercontent.com/HMG-AI/HMG-public/main/scripts/install.sh",
-    "install_ps1": "https://raw.githubusercontent.com/HMG-AI/HMG-public/main/scripts/install.ps1"
+    "install_script": "https://raw.githubusercontent.com/HMG-AI/HMG-public/5b5757a5a1ada2861f82cfc9188e4f9bb327982a/scripts/install.sh",
+    "install_ps1": "https://raw.githubusercontent.com/HMG-AI/HMG-public/5b5757a5a1ada2861f82cfc9188e4f9bb327982a/scripts/install.ps1"
   },
   "download": {
     "version": "1.8.2-rc.3",
@@ -24,7 +24,7 @@
     "source_sha": "b351b136be4cf7f11f2d0c6a95f70e663f83e2d9",
     "release_primary": "https://github.com/HMG-AI/HMG-public/releases/download/v1.8.2-rc.3",
     "mirrors": [],
-    "sha256sums_url": "https://raw.githubusercontent.com/HMG-AI/HMG-public/main/scripts/cli-SHA256SUMS.txt",
+    "sha256sums_url": "https://raw.githubusercontent.com/HMG-AI/HMG-public/5b5757a5a1ada2861f82cfc9188e4f9bb327982a/scripts/cli-SHA256SUMS.txt",
     "targets": {
       "aarch64-apple-darwin": {
         "archive": "hmg-1.8.2-rc.3-aarch64-apple-darwin.tar.gz",
@@ -57,11 +57,8 @@
   },
   "platforms": [
     "linux-x86_64",
-    "linux-aarch64",
     "macos-aarch64",
-    "macos-x86_64",
-    "windows-x86_64",
-    "windows-aarch64"
+    "windows-x86_64"
   ],
   "languages": {
     "runtime": [
