@@ -18,17 +18,26 @@ KEY_ID = "ed25519-spki-sha256-10a79fee35f78fbe9542c7a9b639e564dd6c99c7068c7fb3b2
 KEY = Path(__file__).resolve().parents[1] / "provenance-keys" / (KEY_ID + ".pem")
 PACKAGES = {
     "aarch64-apple-darwin": "72e64d2b6074e1c4cfec389b474d0fb1e073894648b88071c64d448c8c585ce9",
-    "aarch64-pc-windows-msvc": "6d2decce7d07a9a65e1a2337655b6b09bbf86b71ce1c5c001d56f30e7c559721",
-    "x86_64-apple-darwin": "47e6da7decac86fca8bcb303084857aa68243389775c5c822732795eb7b9b800",
     "x86_64-pc-windows-msvc": "9da37d3a69a4991d01b1694e865afc1500b13ac08c1a99bd5b5afac1618b8ecc",
     "x86_64-unknown-linux-gnu": "415c6ce78cd06ff95518b36c2582980fcf137de2e1dec1f9ab82232f923d45c0",
 }
 WINDOWS = sorted(t for t in PACKAGES if t.endswith("windows-msvc"))
 INDEX = "cli-assets.json"
 SIG = INDEX + ".sig"
-META = {"version.json", "SHA256SUMS.txt", "install.ps1", "install.sh"}
-for target in WINDOWS:
-    META.update({f"hmg-{target}.install.json", f"hmg-{target}.manifest.json"})
+PINNED = {
+    "hmg-install-native.ps1.txt": "f91fc0f1c96b658c440ca94920bcc7793a77c58cff58fad4eb8ecbd0a217d1db",
+    "hmg-x86_64-pc-windows-msvc.install.json": "a673293231d309165d9171637a99883f17a16092fd51a0cae752283d7aec9cac",
+    "hmg-x86_64-pc-windows-msvc.manifest.json": "c42338c669e87b26a0563b5a081f2d66bfc5dce02abb04c6f062c96c5d70dad8",
+    "install.ps1": "885bddf810c5bc2c398f7d96ff288dcfb9d3211e4349cc9b53b2be8521927dd7",
+    "install.sh": "1f7ddec74c739a5b92041ada78725a5006a7e4aadb13ba614792b2aa8650a202"
+}
+META = {"version.json", "SHA256SUMS.txt", *PINNED}
+
+
+def version_bytes():
+    return canonical(dict(schema="hmg-cli-rc-version/v1", channel="rc", tag=TAG, version=VERSION,
+                          install_mode="fresh-only", source_sha=SOURCE, targets=sorted(PACKAGES),
+                          sha256sums_url=f"https://github.com/{REPOSITORY}/releases/download/{TAG}/SHA256SUMS.txt"))
 
 
 def require(condition, reason):
@@ -69,8 +78,8 @@ def identity(run):
     require(isinstance(run, str) and re.fullmatch(
         r"https://github\.com/HMG-AI/HMG/actions/runs/[1-9][0-9]*", run), "verification run")
     # A source CI run or a mixed-result build is never a reuse verification.
-    require(run.rsplit("/", 1)[1] not in {"52255768031", "52268375618"}, "wrong run type")
-    return dict(verification_profile="cli-reuse-v1", channel="rc", tag=TAG, version=VERSION, source_sha=SOURCE,
+    require(run.rsplit("/", 1)[1] not in {"52255768031", "52268375618", "52286920197"}, "wrong run type")
+    return dict(verification_profile="cli-fresh-v1", install_mode="fresh-only", channel="rc", tag=TAG, version=VERSION, source_sha=SOURCE,
                 repository=REPOSITORY, prerelease=True, make_latest=False,
                 verification_run=run, key_id=KEY_ID)
 
@@ -87,12 +96,14 @@ def record(run, assets):
 def verify_record(proof):
     assets = proof["assets"]
     run = proof["verification_run"]
-    require(set(assets) == set(package_hashes()) | META | {INDEX, SIG}, "expected 15 assets")
+    require(set(assets) == set(package_hashes()) | META | {INDEX, SIG}, "expected 12 fresh-install assets")
     require(all(isinstance(h, str) and re.fullmatch("[0-9a-f]{64}", h)
                 for h in assets.values()), "asset digest")
     require(len(set(assets.values())) == len(assets), "repeated asset bytes")
     require(all(assets[k] == h for k, h in package_hashes().items()), "unexpected package")
-    require(assets["SHA256SUMS.txt"] == sha(checksums(package_hashes())), "five checksums")
+    require(assets["SHA256SUMS.txt"] == sha(checksums(package_hashes())), "three checksums")
+    require(all(assets[k] == value for k, value in PINNED.items()), "fresh installer input")
+    require(assets["version.json"] == sha(version_bytes()), "preview version")
     payload = {k: h for k, h in assets.items() if k not in {INDEX, SIG}}
     require(assets[INDEX] == sha(index_bytes(run, payload)), "index digest")
     require(canonical(proof) == canonical(record(run, assets)), "preview policy or asset set")
@@ -178,10 +189,7 @@ def verify_folder(folder, run):
     proof = record(run, hashes)
     verify_record(proof)
     verify_signature(metadata[INDEX], metadata[SIG])
-    version = dict(schema="hmg-cli-rc-version/v1", channel="rc", tag=TAG, version=VERSION,
-                   source_sha=SOURCE, targets=sorted(PACKAGES),
-                   sha256sums_url=f"https://github.com/{REPOSITORY}/releases/download/{TAG}/SHA256SUMS.txt")
-    require(parse(metadata["version.json"]) == version, "preview version")
+    require(metadata["version.json"] == version_bytes(), "preview version")
     for target in WINDOWS:
         expected = verify_windows(metadata, target)
         with zipfile.ZipFile(paths[archive(target)]) as files:

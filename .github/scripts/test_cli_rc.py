@@ -16,7 +16,8 @@ TREE = "sha1:" + "2" * 40
 
 def fixture():
     assets = rc.package_hashes()
-    assets.update({name: rc.sha(name.encode()) for name in rc.META})
+    assets.update(rc.PINNED)
+    assets["version.json"] = rc.sha(rc.version_bytes())
     assets["SHA256SUMS.txt"] = rc.sha(rc.checksums(rc.package_hashes()))
     assets[rc.INDEX] = rc.sha(rc.index_bytes(RUN, assets))
     assets[rc.SIG] = "3" * 64
@@ -26,11 +27,32 @@ def fixture():
 class Contract(unittest.TestCase):
     def test_frozen_set(self):
         p = fixture()
-        self.assertEqual(len(p["assets"]), 15)
-        self.assertEqual(len(rc.PACKAGES), 5)
+        self.assertEqual(len(p["assets"]), 12)
+        self.assertEqual(len(rc.PACKAGES), 3)
         self.assertNotIn("aarch64-unknown-linux-gnu", rc.PACKAGES)
         self.assertEqual(rc.verify_record(p), p["asset_set_sha256"])
-        self.assertEqual(len(rc.checksums(rc.package_hashes()).splitlines()), 5)
+        self.assertEqual(len(rc.checksums(rc.package_hashes()).splitlines()), 3)
+
+    def test_fresh_only(self):
+        p = fixture()
+        self.assertEqual(set(rc.PACKAGES), {"x86_64-unknown-linux-gnu",
+                         "x86_64-pc-windows-msvc", "aarch64-apple-darwin"})
+        self.assertEqual(p["verification_profile"], "cli-fresh-v1")
+        self.assertEqual(p["install_mode"], "fresh-only")
+        self.assertEqual(rc.parse(rc.version_bytes())["install_mode"], "fresh-only")
+        for key, change in (("install_mode", "upgrade"), ("verification_profile", "cli-reuse-v1")):
+            with self.assertRaises(ValueError):
+                rc.verify_record(dict(p, **{key: change}))
+
+    def test_reindexed_metadata_is_still_pinned(self):
+        for name in rc.META:
+            with self.subTest(name=name), self.assertRaises(ValueError):
+                assets = fixture()["assets"]
+                del assets[rc.INDEX], assets[rc.SIG]
+                assets[name] = rc.sha(b"unapproved")
+                assets[rc.INDEX] = rc.sha(rc.index_bytes(RUN, assets))
+                assets[rc.SIG] = "3" * 64
+                rc.verify_record(rc.record(RUN, assets))
 
     def test_no_missing_member(self):
         for name in fixture()["assets"]:
@@ -67,7 +89,7 @@ class Contract(unittest.TestCase):
             rc.verify_record(dict(fixture(), prerelease=1))
 
     def test_excluded_run_types(self):
-        for run_id in ("52255768031", "52268375618"):
+        for run_id in ("52255768031", "52268375618", "52286920197"):
             with self.assertRaises(ValueError):
                 rc.identity(RUN.rsplit("/", 1)[0] + "/" + run_id)
 

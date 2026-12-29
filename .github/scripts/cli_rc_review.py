@@ -85,7 +85,7 @@ def main(stage):
     with open(env["GITHUB_STEP_SUMMARY"], "a", encoding="utf-8") as summary:
         summary.write(f"## {TAG} CLI review only\n\nPR #{pr['number']} · {commit}\n\n"
                       f"Source {proof['source_sha']} · {proof['verification_run']}\n\n"
-                      f"15 assets · {digest}\n\n")
+                      f"12 assets, fresh install only · {digest}\n\n")
         for name, value in sorted(proof["assets"].items()):
             summary.write(f"- {name} — {value}\n")
         if stage == "prepare":
