@@ -1,40 +1,45 @@
 # CLI preview review policy
 
-This policy is specific to HMG-AI/HMG-public and the five packages in `v1.8.2-rc.3`.
-It has no publishing step. The stable publisher still requires its existing
-17 assets, approval rules and signing key. An RC must never reach its Latest
-transition. The classifier is a router only.
+This exception covers only `v1.8.2-rc.3` for Linux x86_64, Windows x86_64
+and macOS ARM64. It allows a fresh installation in a new, isolated directory.
+There is no migration, repair or in-place update path. Do not point this
+preview at an existing store or copy data from a previous installation.
+No tag, release, Latest transition or change to the stable publisher's
+17-asset policy is authorized by this check.
 
 ## Evidence contract
 
-1. An independent, successful private reuse verification must authenticate
-   the original package provenance and all five native job receipts. The
-   signer verifies the repository, protected workflow revision, successful
-   conclusion, input commit, installer lifecycle reports and exact asset
-   bytes before signing. The public verifier cannot query a private run.
-   The signed verification run URL is a claim by that signer. Source CI
-   and the original mixed-result package run cannot be reused for this role.
-2. Stage the five unchanged archives plus a sorted five-line SHA256SUMS.txt,
-   install.sh, install.ps1, version.json, and two Windows descriptor/manifest
-   pairs. The two installers must pass separate native upgrade and rollback
-   tests. Metadata checks do not establish installer behavior or internal
-   manifest validity. A native parser must verify each Windows manifest.
-3. `cli-assets.json` is the canonical asset index over those 13 files.
-   Sign its exact bytes with Ed25519. Store the raw 64-byte detached
-   signature as `cli-assets.json.sig`. The pinned public key is shared with
-   the stable verifier. Never import a key from the staging folder.
-4. In an isolated Linux verification job, use Python 3 and OpenSSL 3.
-   Run `python3 -B .github/scripts/cli_rc_contract.py SEALED_DIRECTORY VERIFICATION_RUN_URL`.
-   It reads an immutable local snapshot and emits a canonical 15-entry
-   review record. All file digests are lowercase SHA-256. Canonical JSON
-   uses sorted keys, ASCII escaping, compact separators and one trailing LF.
-   The aggregate hashes sorted lines of digest, two spaces, filename and LF.
-5. A future governed promotion may carry the review record at
-   `release-provenance/v1.8.2-rc.3.json` as its only changed file. Sign the
-   RC-specific message in `verify_promotion` over the public candidate tree
-   and the canonical record. Keep exactly eight HMG trailers. The DCO sign-off
-   is a separate trailer. No signing keys, private logs or archives go into
-   the public Git tree.
+1. Use only the three unchanged archives from source
+   `b351b136be4cf7f11f2d0c6a95f70e663f83e2d9`. The original packaging run
+   had mixed results. Check the exact successful jobs individually. Require
+   a separate successful private verification on the reviewed protected
+   revision. It must check local Windows and Linux receipts and run the
+   macOS test natively. For each target check installed binary identity,
+   write using MCP, reject reinstallation and read the same memory in
+   another session. The public check relies on the signer's attestation
+   of the private verification run. The original CI and packaging runs
+   are ineligible.
+2. The ten payloads are the three archives, a sorted three-line
+   `SHA256SUMS.txt`, `version.json`, `install.sh`, `install.ps1`,
+   `hmg-install-native.ps1.txt` and the Windows x86_64 descriptor and
+   manifest. Verify the bytes of every file before using either entry
+   point. Never invoke the Windows helper directly. The installer requires
+   a previously nonexistent destination outside existing installations.
+3. Sign the canonical `cli-assets.json` index of those ten files with
+   Ed25519. Store its raw 64-byte signature as `cli-assets.json.sig`.
+   Use the same pinned verification key as the stable verifier. Never
+   load a key from the staging directory.
+4. In an isolated Linux job with Python 3 and OpenSSL 3, run
+   `python3 -B .github/scripts/cli_rc_contract.py SEALED_DIRECTORY VERIFICATION_RUN_URL`.
+   The resulting review record covers all 12 assets. Canonical JSON uses
+   sorted keys, ASCII escaping, compact separators and one trailing LF.
+   The aggregate hashes sorted lines of lowercase SHA-256, two spaces,
+   filename and LF.
+5. A separate promotion PR on `release/hmg-public/v1.8.2-rc.3` may add
+   only `release-provenance/v1.8.2-rc.3.json`. Sign the RC-specific
+   message in `verify_promotion` over the candidate tree and the canonical
+   record. Include exactly eight HMG trailers and the author's separate
+   DCO sign-off. Keep private logs, archives and signing keys out of Git.
 
 ## Approval boundary
 
@@ -46,7 +51,7 @@ compatibility before it can proceed. This change grants no exception.
 The review-only workflow expects a protected main commit from a single merged,
 independently approved promotion PR. The repository owner dispatches it
 after those checks. Only a fresh run is eligible. Check the exact commit,
-source, receipt and all 15 digests in its summary. The owner must then
+source, receipt and all 12 digests in its summary. The owner must then
 approve the dedicated main-only environment with the exact comment printed
 in the summary. An empty comment, a different user, another candidate,
 a changed main or an old run fails verification. The owner may dispatch and
