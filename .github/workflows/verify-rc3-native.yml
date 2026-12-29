@@ -15,26 +15,50 @@ jobs:
       - uses: actions/checkout@9c091bb21b7c1c1d1991bb908d89e4e9dddfe3e0
         with:
           persist-credentials: false
-          ref: 02d1467d01d093d3eaba21ac62a396fd40fe8b5c
-      - name: Run the published quick-start commands from the CLI install candidate
+          ref: 8a520517de2d560cf94a3d1d7ab8cccd45d5209b
+      - name: Install from the public main guide and verify the existing CLI
         shell: bash
         run: |
           set -euo pipefail
           sw_vers
           test "$(uname -sm)" = "Darwin arm64"
-          test "$(git rev-parse HEAD)" = "02d1467d01d093d3eaba21ac62a396fd40fe8b5c"
-          export HOME="$(cd -P "$RUNNER_TEMP" && pwd -P)/fresh user"
-          mkdir "$HOME"
+          test "$(git rev-parse HEAD)" = "8a520517de2d560cf94a3d1d7ab8cccd45d5209b"
+          git rev-parse HEAD
+          curl -qfsSL --proto '=https' -o "$RUNNER_TEMP/quick-start.md" https://raw.githubusercontent.com/HMG-AI/HMG-public/main/docs/en/quick-start.md
+          cmp "$RUNNER_TEMP/quick-start.md" docs/en/quick-start.md
           python3 -IB - <<'PY'
           from pathlib import Path
-          import hashlib, subprocess
-          guides = list(Path('docs').glob('*/quick-start.md'))
-          blocks = {p.read_text().split('```bash\n',1)[1].split('\n```',1)[0] for p in guides}
-          command, = blocks
-          if len(guides) != 15 or hashlib.sha256(command.encode()).hexdigest() != '009ed14c9747d3fd75918fb35c209324e39296376ea477230d2fe5194086d736':
-              raise ValueError('Unexpected install instructions')
-          subprocess.run(['/bin/zsh','-c',command],check=True)
+          import hashlib, importlib.util, platform, tempfile
+          spec = importlib.util.spec_from_file_location("smoke", "scripts/test-fresh-install.py")
+          smoke = importlib.util.module_from_spec(spec)
+          spec.loader.exec_module(smoke)
+          win = smoke.WIN
+          mac = platform.system() == "Darwin"
+          lang = "powershell" if win else "bash"
+          guides = list(Path("docs").glob("*/quick-start.md"))
+          command, = {p.read_text(encoding="utf-8").split(chr(96)*3+lang+"\n", 1)[1].split("\n"+chr(96)*3, 1)[0] for p in guides}
+          digest = hashlib.sha256(command.encode()).hexdigest()
+          expected = "70f7efdd41861e2261805b555ab9e0814e7f888c1d6d68b0ab8571c52d189f5d" if win else "009ed14c9747d3fd75918fb35c209324e39296376ea477230d2fe5194086d736"
+          smoke.check(len(guides) == 15 and digest == expected, "Unexpected guide command")
+          print("Verified public quick start", platform.system(), platform.machine(), digest, flush=True)
+          real_run = smoke.run
+          entries = []
+          def use_guide(argv, env, cwd, refuse=False):
+              direct = smoke.PS + [smoke.HERE / "install.ps1"] if win else ["sh", smoke.HERE / "install.sh"]
+              if not refuse and argv == direct:
+                  entries.append(digest)
+                  if win:
+                      entry = cwd / "guide.ps1"
+                      entry.write_bytes(command.encode() + b"\n")
+                      argv = smoke.PS + [entry]
+                  else:
+                      argv = ["/bin/zsh" if mac else "/bin/sh", "-c", command]
+                  out = real_run(argv, env, cwd)
+                  print("PASS guide downloaded and ran the pinned installer", flush=True)
+                  return out
+              return real_run(argv, env, cwd, refuse)
+          smoke.run = use_guide
+          with tempfile.TemporaryDirectory(prefix="hmg test ") as td:
+              smoke.verify(Path(td).resolve())
+          smoke.check(entries == [expected], "Expected exactly one install from guide")
           PY
-          "$HOME/HMG-1.8.2-rc.3/hmg" version | grep -F '1.8.2-rc.3-community (build b351b136)'
-          test -d "$HOME/HMG-1.8.2-rc.3/data/hmg/stores/default"
-          echo "PASS macOS arm64 quick start from pinned URL"
