@@ -1,0 +1,46 @@
+name: Publish reviewed stable CLI
+
+on:
+  workflow_dispatch:
+    inputs:
+      promotion_sha:
+        description: Reviewed v1.9.0 promotion commit at the protected main tip
+        required: true
+        type: string
+
+permissions:
+  contents: read
+
+concurrency:
+  group: publish-promoted-release
+  cancel-in-progress: false
+
+jobs:
+  publish:
+    if: >-
+      github.repository == 'HMG-AI/HMG-public' && github.ref == 'refs/heads/main' &&
+      github.ref_protected && github.sha == inputs.promotion_sha &&
+      github.actor_id == '268835072' && github.triggering_actor == 'monkseekee-max'
+    runs-on: ubuntu-22.04
+    timeout-minutes: 30
+    environment: hmg-public-release
+    permissions:
+      contents: write
+      pull-requests: read
+    steps:
+      - uses: actions/checkout@9c091bb21b7c1c1d1991bb908d89e4e9dddfe3e0
+        with:
+          ref: ${{ github.sha }}
+          fetch-depth: 0
+          persist-credentials: false
+      - name: Require the approved promotion and publish the signed set
+        env:
+          GH_TOKEN: ${{ github.token }}
+          PROMOTION_COMMIT: ${{ github.sha }}
+          PROMOTION_WORKTREE: ${{ github.workspace }}
+        shell: bash
+        run: |
+          set -Eeuo pipefail
+          test "$(gh api repos/HMG-AI/HMG-public/commits/main --jq .sha)" = "$PROMOTION_COMMIT"
+          git show -s --format=%B HEAD | git interpret-trailers --parse | grep -Fx 'HMG-Source-Tag: v1.9.0'
+          bash .github/scripts/publish-promoted-release.sh
