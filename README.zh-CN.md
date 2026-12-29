@@ -5,7 +5,16 @@
 </p>
 
 <p align="center">
-  <a href="README.md">English</a> · <a href="https://hmg2ai.com/">官网</a> · <a href="https://hmg2ai.com/playground">在线体验</a> · <a href="https://github.com/HMG-AI/HMG-public/releases/latest">下载</a> · <a href="https://docs.hmg2ai.com/">开发文档</a> · <a href="docs/README.md">多语言文档</a>
+  <a href="README.md">English</a> · <a href="https://hmg2ai.com/">官网</a> · <a href="https://hmg2ai.com/playground">在线体验</a> · <a href="https://github.com/HMG-AI/HMG-public/releases/latest">稳定版下载</a> · <a href="https://docs.hmg2ai.com/">开发文档</a> · <a href="docs/README.md">多语言文档</a>
+</p>
+
+<p align="center">
+  <strong>HMG CLI v1.8.2-rc.3 预发布版下载 · 仅支持全新安装</strong><br />
+  <a href="https://github.com/HMG-AI/HMG-public/releases/download/v1.8.2-rc.3/hmg-1.8.2-rc.3-x86_64-pc-windows-msvc.zip"><strong>Windows x86_64</strong> (ZIP)</a> · <a href="https://github.com/HMG-AI/HMG-public/releases/download/v1.8.2-rc.3/hmg-1.8.2-rc.3-x86_64-unknown-linux-gnu.tar.gz"><strong>Linux x86_64</strong> (tar.gz)</a> · <a href="https://github.com/HMG-AI/HMG-public/releases/download/v1.8.2-rc.3/hmg-1.8.2-rc.3-aarch64-apple-darwin.tar.gz"><strong>macOS ARM64</strong> (tar.gz)</a>
+</p>
+
+<p align="center">
+  请使用新目录和空数据库，不支持覆盖升级或迁移旧库。 <a href="https://github.com/HMG-AI/HMG-public/releases/tag/v1.8.2-rc.3">发行说明与 SHA-256</a>
 </p>
 
 # 会话结束，工作接着走
@@ -42,7 +51,7 @@ HMG（Holographic Memory Graph）按项目和 Git 分支保存决定、纠正记
 | macOS 或 Linux | [install.sh](https://github.com/HMG-AI/HMG-public/releases/latest/download/install.sh) | `sh ./install.sh` |
 | Windows PowerShell | [install.ps1](https://github.com/HMG-AI/HMG-public/releases/latest/download/install.ps1) | `.\install.ps1` |
 
-如需手动下载，请按系统和处理器架构选择 CLI 压缩包，再用同一发行版的 `SHA256SUMS.txt` 核对压缩包摘要。安装脚本的摘要需另看发布资产。详见[安装指南](docs/zh-CN/quick-start.md)。
+如需手动下载稳定版，请按系统和处理器架构选择 CLI 压缩包，再用同一发行版的 `SHA256SUMS.txt` 核对压缩包摘要。安装脚本的摘要需另看发布资产。详见[安装指南](docs/zh-CN/quick-start.md)。
 
 **2. 检查运行状态。** 安装完成后，另开终端进入项目目录。
 
