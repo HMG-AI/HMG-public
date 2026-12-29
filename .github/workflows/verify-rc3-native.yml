@@ -15,11 +15,26 @@ jobs:
       - uses: actions/checkout@9c091bb21b7c1c1d1991bb908d89e4e9dddfe3e0
         with:
           persist-credentials: false
-      - name: Check native architecture and install the original archive
+          ref: 02d1467d01d093d3eaba21ac62a396fd40fe8b5c
+      - name: Run the published quick-start commands from the CLI install candidate
         shell: bash
         run: |
           set -euo pipefail
           sw_vers
           test "$(uname -sm)" = "Darwin arm64"
-          shasum -a 256 scripts/install.sh scripts/test-fresh-install.py
-          python3 -IB scripts/test-fresh-install.py
+          test "$(git rev-parse HEAD)" = "02d1467d01d093d3eaba21ac62a396fd40fe8b5c"
+          export HOME="$(cd -P "$RUNNER_TEMP" && pwd -P)/fresh user"
+          mkdir "$HOME"
+          python3 -IB - <<'PY'
+          from pathlib import Path
+          import hashlib, subprocess
+          guides = list(Path('docs').glob('*/quick-start.md'))
+          blocks = {p.read_text().split('```bash\n',1)[1].split('\n```',1)[0] for p in guides}
+          command, = blocks
+          if len(guides) != 15 or hashlib.sha256(command.encode()).hexdigest() != '009ed14c9747d3fd75918fb35c209324e39296376ea477230d2fe5194086d736':
+              raise ValueError('Unexpected install instructions')
+          subprocess.run(['/bin/zsh','-c',command],check=True)
+          PY
+          "$HOME/HMG-1.8.2-rc.3/hmg" version | grep -F '1.8.2-rc.3-community (build b351b136)'
+          test -d "$HOME/HMG-1.8.2-rc.3/data/hmg/stores/default"
+          echo "PASS macOS arm64 quick start from pinned URL"
