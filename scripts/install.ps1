@@ -108,8 +108,17 @@ if ('__EXE__' -eq 'hmg-server.exe') {
     elseif ($args.Count -ne 1 -or $args[0] -notin '--version','--help') {
         throw 'Start the isolated MCP server without arguments.'
     }
-} elseif ($args -match '^--store(=|$)|^(install|uninstall|update)$') {
-    throw 'This installation cannot upgrade or change stores.'
+} else {
+    if ($args -match '^--store(=|$)') { throw 'This launcher uses the isolated store.' }
+    # Inspect the subcommand only. A recall query can contain the word update.
+    for ($i = 0; $i -lt $args.Count; $i++) {
+        if ($args[$i] -in '--format','--color') { $i++; continue }
+        if ($args[$i] -like '-*') { continue }
+        if ($args[$i] -in 'install','uninstall','update') {
+            throw 'This release candidate supports fresh installation only.'
+        }
+        break
+    }
 }
 $settings = @{
     PATH = (Join-Path $root 'bin') + ';' + $env:PATH
