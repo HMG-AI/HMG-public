@@ -5,7 +5,7 @@
 </p>
 
 <p align="center">
-  <a href="README.zh-CN.md">简体中文</a> · <a href="https://hmg2ai.com/">Website</a> · <a href="https://hmg2ai.com/playground">Playground</a> · <a href="https://github.com/HMG-AI/HMG-public/releases/tag/v1.7.8">Stable v1.7.8</a> · <a href="https://docs.hmg2ai.com/">Docs</a> · <a href="docs/README.md">Languages</a>
+  <a href="README.zh-CN.md">简体中文</a> · <a href="https://hmg2ai.com/">Website</a> · <a href="https://hmg2ai.com/playground">Playground</a> · <a href="docs/en/quick-start.md#install-hmg">Install CLI</a> · <a href="https://docs.hmg2ai.com/">Docs</a> · <a href="docs/README.md">Languages</a>
 </p>
 
 <p align="center">
@@ -14,7 +14,7 @@
 </p>
 
 <p align="center">
-  Use a new directory and an empty database. No upgrades or migrations. <a href="https://github.com/HMG-AI/HMG-public/releases/tag/v1.8.2-rc.3">Release notes and SHA-256</a>
+  <a href="docs/en/quick-start.md#install-hmg"><strong>Install CLI</strong></a> · Use a new directory and an empty database. No upgrades or migrations. <a href="https://github.com/HMG-AI/HMG-public/releases/tag/v1.8.2-rc.3">Release notes and SHA-256</a>
 </p>
 
 # Pick up where the last coding session ended
@@ -42,30 +42,25 @@ A handoff records what the sender reported. Verify the checkout and test results
 
 ## Quick start
 
-Use a disposable project for the example. If you already run a custom build, compare versions and back up your store and configuration before using a public installer.
+**1. [Install HMG CLI v1.8.2-rc.3](docs/en/quick-start.md#install-hmg).** Copy the command block for Windows x86_64, Linux x86_64 or macOS ARM64. It downloads the archive, verifies SHA-256 and initializes an empty store. This release candidate has no production release signature. It supports fresh installs only.
 
-**1. Install the stable CLI.** Download and inspect the script for [v1.7.8](https://github.com/HMG-AI/HMG-public/releases/tag/v1.7.8), then use the [version-specific commands](docs/en/quick-start.md#install-hmg). For the release candidate, download an archive at the top of this page.
+**2. Check the version.** The installer leaves your PATH and existing configuration alone. Use the new launcher and look for `1.8.2-rc.3-community (build b351b136)`.
 
-[macOS / Linux (install.sh)](https://github.com/HMG-AI/HMG-public/releases/download/v1.7.8/install.sh) · [Windows PowerShell (install.ps1)](https://github.com/HMG-AI/HMG-public/releases/download/v1.7.8/install.ps1)
+**3. Preview the integration.** Run the commands for your platform in a disposable project. Review the proposed changes before connecting your agent. See the [integration guide](docs/en/integration.md) for other clients.
 
-For a manual download of the stable CLI, match your OS and CPU to a CLI archive. Compare its SHA-256 with the entry in `SHA256SUMS.txt` from the **same release**. That file covers the CLI archives.
-
-**2. Check the runtime.** After installation finishes, open a fresh terminal in your project.
+**macOS / Linux**
 
 ```sh
-hmg version
-hmg doctor
-hmg daemon status
-git branch --show-current
+"$HOME/HMG-1.8.2-rc.3/hmg" version
+"$HOME/HMG-1.8.2-rc.3/hmg" init --agent codex --dry-run
 ```
 
-**3. Preview the integration.** For Codex, inspect the planned changes before applying them.
+**Windows PowerShell**
 
-```sh
-hmg init --agent codex --dry-run
+```powershell
+& "$env:USERPROFILE\HMG-1.8.2-rc.3\hmg.ps1" version
+& "$env:USERPROFILE\HMG-1.8.2-rc.3\hmg.ps1" init --agent codex --dry-run
 ```
-
-If the scope and configuration look right, run `hmg init --agent codex` and reopen your agent. For other clients, see [integrations](docs/en/integration.md). If the daemon is unavailable, start with [troubleshooting](docs/en/troubleshooting.md).
 
 **4. Check continuity.** In a test store, [change one decision and open a fresh session](examples/continuity.md). Verify the format, the unchanged encoding and the pending test. An empty result or a different branch calls for a scope check.
 

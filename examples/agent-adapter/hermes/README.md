@@ -6,18 +6,11 @@ Example adapter showing how to connect [Hermes](https://github.com/example/herme
 
 ### 1. Install HMG
 
-```bash
-curl -fsSL https://github.com/HMG-AI/HMG-public/releases/latest/download/install.sh | sh
-hmg daemon start
-```
+Use the [fresh CLI install instructions](../../../docs/en/quick-start.md#install-hmg) for your platform. Verify the isolated launcher before configuring Hermes.
 
 ### 2. Configure Hermes
 
-Add the H MCP server to Hermes's config. Copy `hermes-mcp.json` to Hermes's config directory:
-
-```bash
-cp hermes-mcp.json ~/.config/hermes/mcp-servers.json
-```
+In a test profile, use the server entry from [hermes-mcp.json](hermes-mcp.json) as a template. On Linux or macOS set `command` to the absolute path of `HMG-1.8.2-rc.3/hmg-server` under your home directory and leave `args` empty. On Windows use `powershell.exe` with `-NoProfile`, `-File` and the absolute path of `HMG-1.8.2-rc.3\hmg-server.ps1`. The launcher selects the new database. Do not supply an existing store path.
 
 ### 3. Add System Prompt
 
@@ -26,7 +19,7 @@ Append `hmg-hermes-prompt.md` to your Hermes system prompt, or place it in Herme
 ### 4. Verify
 
 ```bash
-hmg doctor
+"$HOME/HMG-1.8.2-rc.3/hmg" doctor
 ```
 
 ## Files

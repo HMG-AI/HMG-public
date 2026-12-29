@@ -1,16 +1,10 @@
 # Troubleshooting
 
 ## Install failure {#install-failure}
-**Symptom**: `hmg --version` prints nothing or the command is not found.
 
-**Steps**:
-1. Confirm the installer completed; check that PATH includes the HMG install directory.
-2. Re-run the official install command.
-3. Verify the binary directly:
-   ```bash
-   /full/path/to/hmg --version
-   ```
-4. Download failures from network/permission issues: check proxy and disk permissions.
+**Command missing or still showing an older version.** The candidate leaves PATH alone. Use the launcher in the new directory as shown in the [installation guide](quick-start.md#install-hmg).
+
+**Directory already exists or checksum failed.** Keep the old directory and database. Check connectivity, free space and the [archive hashes](https://github.com/HMG-AI/HMG-public/releases/tag/v1.8.2-rc.3). Resolve the cause before trying a new destination. Never overwrite, migrate or delete an existing store.
 
 ## Agent doesn't see HMG tools {#agent-cant-see-hmg-tools}
 **Symptom**: no `memory_memorize` / `memory_recall` etc. (`memory_*`) tools in the agent session.

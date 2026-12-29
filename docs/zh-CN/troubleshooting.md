@@ -1,16 +1,10 @@
 # 故障排查
 
 ## 安装失败 {#install-failure}
-**症状**：`hmg --version` 无输出或命令找不到。
 
-**排查**：
-1. 确认安装器是否执行成功，检查 PATH 是否含 HMG 安装目录。
-2. 重新运行官方安装命令。
-3. 手动验证二进制可执行：
-   ```bash
-   /完整路径/hmg --version
-   ```
-4. 网络/权限问题导致下载失败，检查代理与磁盘权限。
+**找不到命令。** 此候选版不改全局 PATH。按[安装指南](quick-start.md#安装-hmg)使用新目录中的启动器核对版本。若命令只输出旧版，检查调用的是哪个启动器。
+
+**目标已存在或校验失败。** 保留原目录和数据库。核对网络、磁盘空间和[原包摘要](https://github.com/HMG-AI/HMG-public/releases/tag/v1.8.2-rc.3)。仅在确认原因后使用不存在的新目录。不要覆盖、迁移或删除已有数据。
 
 ## Agent 看不到 HMG 工具 {#agent-cant-see-hmg-tools}
 **症状**：Agent 会话里没有 `memory_memorize` / `memory_recall` 等 `memory_*` 工具。

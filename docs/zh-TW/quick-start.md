@@ -6,37 +6,55 @@ sidebar_position: 2
 
 ## 安裝 HMG
 
-首次安裝時，請從[官方發行頁面 v1.7.8](https://github.com/HMG-AI/HMG-public/releases/tag/v1.7.8)下載適用於作業系統的指令碼，存到空白資料夾。先檢閱指令碼，再從該資料夾執行。若已使用內部建置或客製化版本，請先核對版本、備份記憶庫與設定。公開安裝程式可能會覆寫本機變更。
+[HMG CLI v1.8.2-rc.3](https://github.com/HMG-AI/HMG-public/releases/tag/v1.8.2-rc.3) · Linux x86_64 · macOS ARM64 · Windows x86_64
+
+最新 CLI 候選版僅支援在新目錄中使用空白資料庫全新安裝。此版本未提供正式發行簽章，不支援升級或移轉。
 
 ### macOS / Linux
 
 ```bash
-HMG_RELEASE_BASE_URL=https://github.com/HMG-AI/HMG-public/releases/download/v1.7.8 sh ./install.sh v1.7.8
+(
+  set -eu
+  f=$(mktemp)
+  trap 'rm -f "$f"' EXIT
+  curl -qfsSL --proto '=https' -o "$f" https://raw.githubusercontent.com/HMG-AI/HMG-public/5b5757a5a1ada2861f82cfc9188e4f9bb327982a/scripts/install.sh
+  if command -v sha256sum >/dev/null; then sum=$(sha256sum <"$f"); else sum=$(shasum -a 256 <"$f"); fi
+  [ "${sum%% *}" = d6717f7111a4c2b6deeb6bd88f517461d400a1ab4a781dc8637f00d921724c22 ] || exit 1
+  sh "$f"
+)
 ```
 
 ### Windows PowerShell
 
 ```powershell
-powershell.exe -NoProfile -Command {
-    $env:HMG_RELEASE_BASE_URL = 'https://github.com/HMG-AI/HMG-public/releases/download/v1.7.8'
-    .\install.ps1
+& {
+    $ErrorActionPreference = 'Stop'
+    $f = Join-Path ([IO.Path]::GetTempPath()) ("hmg-" + [guid]::NewGuid() + ".ps1")
+    try {
+        Invoke-WebRequest -UseBasicParsing -Uri 'https://raw.githubusercontent.com/HMG-AI/HMG-public/5b5757a5a1ada2861f82cfc9188e4f9bb327982a/scripts/install.ps1' -OutFile $f
+        if ((Get-FileHash -LiteralPath $f -Algorithm SHA256).Hash -ne '8e565c1524dcba04dc5c129f422ce496272eac0941ae9278a70b75fe552fa864') { throw 'SHA-256 mismatch' }
+        & $f
+    } finally {
+        if (Test-Path -LiteralPath $f) { Remove-Item -LiteralPath $f }
+    }
 }
 ```
 
-手動下載 CLI 壓縮檔時，請依作業系統和處理器架構選擇檔案，並使用同一版本的 `SHA256SUMS.txt` 核對壓縮檔的 SHA-256。該檔案列出的是 CLI 壓縮檔的雜湊值，安裝指令碼需另行驗證。
-
 ## 驗證安裝
 
-官方安裝程式會偵測平台、設定 `PATH`、準備執行環境並啟動背景服務。Windows 若提示延後切換，請等到切換完成。接著在測試專案中開啟新的終端機。
+確認版本為 `1.8.2-rc.3`。下文以 `hmg` 代表下方的獨立啟動器，執行時請換成適用於您平台的啟動指令。
+
+**macOS / Linux**
 
 ```bash
-hmg version
-hmg doctor
-hmg daemon status
-git branch --show-current
+"$HOME/HMG-1.8.2-rc.3/hmg" version
 ```
 
-`hmg doctor` 會檢查核心元件、記憶庫與整合狀態。首次安裝時，可能會提示某些 Agent 尚未連接。若執行環境設定不完整，請先用 `hmg setup --dry-run` 預覽，僅在需要修復時執行 `hmg setup`，再重複上述檢查。請參閱[安裝失敗](troubleshooting.md#install-failure)。
+**Windows PowerShell**
+
+```powershell
+& "$env:USERPROFILE\HMG-1.8.2-rc.3\hmg.ps1" version
+```
 
 ## 連接 Agent
 
@@ -74,8 +92,7 @@ hmg recall "報表的匯出格式和編碼是什麼？"
 ## 帳號與維護
 
 - 基本記憶功能不需登入。`hmg login` 會連線驗證帳號和方案。
-- `hmg update` 會啟動公開版本的更新流程。若需指定安裝來源，請使用 `hmg update --installer-url <URL>`，並確認網址來自官方。
-- 解除安裝時，請移除 HMG 程式和對應的 `PATH` 項目。獨立存放的記憶庫會保留。
+- 若要回復原本的環境，停止使用這個啟動器即可。資料庫存放在安裝目錄內，請勿刪除該目錄。
 
 ---
 

@@ -44,16 +44,12 @@ const HMG_TASK_QUERY_MAX_CHARS = Number(process.env.HMG_PI_TASK_QUERY_MAX_CHARS 
 const LIFECYCLE_TIMEOUT_MS = Number(process.env.HMG_PI_LIFECYCLE_TIMEOUT_MS ?? "NaN");
 const TOOL_EVENT_TIMEOUT_MS = Number(process.env.HMG_PI_TOOL_EVENT_TIMEOUT_MS ?? "250");
 const HMG_HOST_INSTANCE_ID = process.env.HMG_HOST_INSTANCE_ID ?? `${process.pid}:${Date.now()}`;
-// Dual-site update-manifest fallback (ADR 2026-06-13 §D4/D5):
-//   GitHub (primary, always available) → hmg1ai.com (CDN, international) → hmg2ai.com (domestic mirror)
-// Each URL is tried in order; the first valid JSON manifest wins.
-// hmg1ai.com is currently a Cloudflare SPA that returns text/html (index.html)
-// for unknown paths, so a content-type guard skips it rather than failing.
+// Latest can be a fresh-only CLI. Only the stable channel can offer an upgrade.
 const HMG_UPDATE_MANIFEST_URLS: readonly string[] = (() => {
   const override = process.env.HMG_UPDATE_MANIFEST_URL;
   if (override) return [override];
   return [
-    "https://github.com/HMG-AI/HMG-public/releases/latest/download/version.json",
+    "https://raw.githubusercontent.com/HMG-AI/HMG-public/main/public-manifest.json",
     "https://hmg1ai.com/releases/latest/download/version.json",
     "https://hmg2ai.com/releases/latest/download/version.json",
   ];
@@ -103,6 +99,10 @@ type McpResponse = {
 };
 
 type UpdateManifest = {
+  channel?: unknown;
+  install_mode?: unknown;
+  download?: { install_mode?: unknown };
+  product?: { version?: unknown; release_channel?: unknown };
   version?: unknown;
   title?: unknown;
   message?: unknown;
@@ -254,7 +254,14 @@ async function fetchUpdateManifest(): Promise<UpdateManifest | undefined> {
         const contentType = response.headers.get("content-type") ?? "";
         if (contentType.includes("text/html")) continue;
         const manifest = (await response.json()) as UpdateManifest;
-        if (typeof manifest?.version === "string") return manifest;
+        if (manifest?.download?.install_mode === "fresh-only" || manifest?.install_mode === "fresh-only") {
+          return undefined;
+        }
+        if (manifest?.product?.release_channel === "stable" && typeof manifest.product.version === "string") {
+          return { version: manifest.product.version };
+        }
+        if (manifest?.channel && manifest.channel !== "stable") return undefined;
+        if (typeof manifest?.version === "string" && /^v?\d+\.\d+\.\d+$/.test(manifest.version)) return manifest;
       } catch {
         // Network error or JSON parse failure — try the next mirror.
       }

@@ -6,36 +6,55 @@ sidebar_position: 2
 
 ## HMG 설치
 
-처음 설치할 때는 [공식 릴리스 v1.7.8](https://github.com/HMG-AI/HMG-public/releases/tag/v1.7.8)에서 운영체제에 맞는 스크립트를 빈 폴더에 다운로드하세요. 실행하기 전에 내용을 확인하세요. 직접 수정한 버전을 사용 중이라면 공개 버전이 기존 변경 사항을 덮어쓸 수 있는지 먼저 확인하세요.
+[HMG CLI v1.8.2-rc.3](https://github.com/HMG-AI/HMG-public/releases/tag/v1.8.2-rc.3) · Linux x86_64 · macOS ARM64 · Windows x86_64
+
+최신 CLI 출시 후보는 새 디렉터리에 빈 데이터베이스로만 설치할 수 있습니다. 정식 배포 서명은 없으며 업그레이드와 데이터 이전은 지원하지 않습니다.
 
 ### macOS / Linux
 
 ```bash
-HMG_RELEASE_BASE_URL=https://github.com/HMG-AI/HMG-public/releases/download/v1.7.8 sh ./install.sh v1.7.8
+(
+  set -eu
+  f=$(mktemp)
+  trap 'rm -f "$f"' EXIT
+  curl -qfsSL --proto '=https' -o "$f" https://raw.githubusercontent.com/HMG-AI/HMG-public/5b5757a5a1ada2861f82cfc9188e4f9bb327982a/scripts/install.sh
+  if command -v sha256sum >/dev/null; then sum=$(sha256sum <"$f"); else sum=$(shasum -a 256 <"$f"); fi
+  [ "${sum%% *}" = d6717f7111a4c2b6deeb6bd88f517461d400a1ab4a781dc8637f00d921724c22 ] || exit 1
+  sh "$f"
+)
 ```
 
 ### Windows PowerShell
 
 ```powershell
-powershell.exe -NoProfile -Command {
-    $env:HMG_RELEASE_BASE_URL = 'https://github.com/HMG-AI/HMG-public/releases/download/v1.7.8'
-    .\install.ps1
+& {
+    $ErrorActionPreference = 'Stop'
+    $f = Join-Path ([IO.Path]::GetTempPath()) ("hmg-" + [guid]::NewGuid() + ".ps1")
+    try {
+        Invoke-WebRequest -UseBasicParsing -Uri 'https://raw.githubusercontent.com/HMG-AI/HMG-public/5b5757a5a1ada2861f82cfc9188e4f9bb327982a/scripts/install.ps1' -OutFile $f
+        if ((Get-FileHash -LiteralPath $f -Algorithm SHA256).Hash -ne '8e565c1524dcba04dc5c129f422ce496272eac0941ae9278a70b75fe552fa864') { throw 'SHA-256 mismatch' }
+        & $f
+    } finally {
+        if (Test-Path -LiteralPath $f) { Remove-Item -LiteralPath $f }
+    }
 }
 ```
 
 ## 설치 확인
 
-설치 스크립트가 실행 환경을 준비하고 백그라운드 서비스를 시작합니다. Windows에서는 보류된 작업까지 모두 끝난 뒤 새 터미널을 여세요.
+버전이 `1.8.2-rc.3`인지 확인하세요. 이후 예제의 `hmg`는 아래에서 운영체제에 맞는 격리 실행 명령으로 바꿔 사용하세요.
+
+**macOS / Linux**
 
 ```bash
-hmg version
-hmg doctor
-hmg daemon status
+"$HOME/HMG-1.8.2-rc.3/hmg" version
 ```
 
-설정이 완료되지 않았다면 `hmg setup --dry-run`으로 변경 사항을 미리 확인하세요. 복구가 필요한 경우에만 `hmg setup`을 실행한 뒤 위 명령으로 다시 확인하세요.
+**Windows PowerShell**
 
-[문제 해결](troubleshooting.md#install-failure)
+```powershell
+& "$env:USERPROFILE\HMG-1.8.2-rc.3\hmg.ps1" version
+```
 
 ## 에이전트 연결
 
@@ -64,7 +83,8 @@ hmg recall "내보내기 형식은 무엇인가요?"
 
 ## 계정 및 유지 관리
 
-기본 기능은 로그인 없이 사용할 수 있습니다. `hmg login`은 온라인으로 계정을 확인합니다. `hmg update`는 공개 버전으로 업데이트를 시작하므로 먼저 데이터를 백업하세요. 제거하려면 설치 폴더와 `PATH`의 해당 항목을 삭제하세요. 별도로 저장된 로컬 데이터는 유지됩니다.
+- 기본 기능은 로그인 없이 사용할 수 있습니다. `hmg login`은 온라인으로 계정을 확인합니다.
+- 이전 환경으로 돌아가려면 이 실행기 사용을 중단하세요. 설치 디렉터리에 데이터베이스가 있으므로 삭제하지 마세요.
 
 ---
 

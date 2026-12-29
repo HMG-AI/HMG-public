@@ -6,37 +6,55 @@ sidebar_position: 2
 
 ## HMG のインストール
 
-初めてインストールする場合は、[公式リリース v1.7.8](https://github.com/HMG-AI/HMG-public/releases/tag/v1.7.8)から環境に合ったスクリプトを空のディレクトリにダウンロードします。内容を確認してから、そのディレクトリで実行してください。社内ビルドや独自の変更を加えたバージョンをお使いの場合は、公開版で変更が上書きされるおそれがあります。事前にバージョンを比較し、ストアと設定をバックアップしてください。
+[HMG CLI v1.8.2-rc.3](https://github.com/HMG-AI/HMG-public/releases/tag/v1.8.2-rc.3) · Linux x86_64 · macOS ARM64 · Windows x86_64
+
+最新の CLI リリース候補は、新しいディレクトリに空のデータベースでインストールしてください。正式なリリース署名はありません。アップグレードやデータ移行には対応していません。
 
 ### macOS / Linux
 
 ```bash
-HMG_RELEASE_BASE_URL=https://github.com/HMG-AI/HMG-public/releases/download/v1.7.8 sh ./install.sh v1.7.8
+(
+  set -eu
+  f=$(mktemp)
+  trap 'rm -f "$f"' EXIT
+  curl -qfsSL --proto '=https' -o "$f" https://raw.githubusercontent.com/HMG-AI/HMG-public/5b5757a5a1ada2861f82cfc9188e4f9bb327982a/scripts/install.sh
+  if command -v sha256sum >/dev/null; then sum=$(sha256sum <"$f"); else sum=$(shasum -a 256 <"$f"); fi
+  [ "${sum%% *}" = d6717f7111a4c2b6deeb6bd88f517461d400a1ab4a781dc8637f00d921724c22 ] || exit 1
+  sh "$f"
+)
 ```
 
 ### Windows PowerShell
 
 ```powershell
-powershell.exe -NoProfile -Command {
-    $env:HMG_RELEASE_BASE_URL = 'https://github.com/HMG-AI/HMG-public/releases/download/v1.7.8'
-    .\install.ps1
+& {
+    $ErrorActionPreference = 'Stop'
+    $f = Join-Path ([IO.Path]::GetTempPath()) ("hmg-" + [guid]::NewGuid() + ".ps1")
+    try {
+        Invoke-WebRequest -UseBasicParsing -Uri 'https://raw.githubusercontent.com/HMG-AI/HMG-public/5b5757a5a1ada2861f82cfc9188e4f9bb327982a/scripts/install.ps1' -OutFile $f
+        if ((Get-FileHash -LiteralPath $f -Algorithm SHA256).Hash -ne '8e565c1524dcba04dc5c129f422ce496272eac0941ae9278a70b75fe552fa864') { throw 'SHA-256 mismatch' }
+        & $f
+    } finally {
+        if (Test-Path -LiteralPath $f) { Remove-Item -LiteralPath $f }
+    }
 }
 ```
 
-CLI を手動でダウンロードする場合は、OS と CPU に合ったアーカイブを選びます。同じリリースの `SHA256SUMS.txt` でアーカイブの SHA-256 を照合してください。このファイルの対象は CLI アーカイブです。インストールスクリプトは別途確認してください。
-
 ## インストールの確認
 
-公式インストーラーはプラットフォームを検出し、`PATH` の設定、実行環境の準備、バックグラウンドサービスの起動を行います。Windows で切り替えが保留された場合は、完了するまで待ちます。その後、テストプロジェクトで新しいターミナルを開きます。
+バージョンが `1.8.2-rc.3` であることを確認してください。以降の例では、`hmg` をお使いの環境に合った次の専用ランチャーに置き換えてください。
+
+**macOS / Linux**
 
 ```bash
-hmg version
-hmg doctor
-hmg daemon status
-git branch --show-current
+"$HOME/HMG-1.8.2-rc.3/hmg" version
 ```
 
-`hmg doctor` はコア、ストア、連携状況を確認します。初回は未接続のエージェントが表示されることがあります。実行環境の準備が不完全な場合は `hmg setup --dry-run` で変更内容を確認してください。修復が必要な場合に限り `hmg setup` を実行し、上記の確認を繰り返します。[インストール失敗](troubleshooting.md#install-failure)も参照してください。
+**Windows PowerShell**
+
+```powershell
+& "$env:USERPROFILE\HMG-1.8.2-rc.3\hmg.ps1" version
+```
 
 ## エージェントの接続
 
@@ -74,8 +92,7 @@ hmg recall "レポートの出力形式と文字コードは何ですか？"
 ## アカウントとメンテナンス
 
 - 基本の記憶機能はログインせずに使えます。`hmg login` はアカウントとプランをオンラインで確認します。
-- `hmg update` は公開版への更新を開始します。インストール元を指定する場合は、公式の URL を確認のうえ `hmg update --installer-url <URL>` を使用してください。
-- アンインストールするには HMG のプログラムファイルと `PATH` の該当項目を削除します。別の場所に保存したストアは残ります。
+- 元の環境に戻すには、このランチャーの使用を停止します。インストール先にはデータベースがあるため、ディレクトリを削除しないでください。
 
 ---
 

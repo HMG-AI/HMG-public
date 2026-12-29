@@ -6,36 +6,55 @@ sidebar_position: 2
 
 ## HMG इंस्टॉल करें
 
-पहली बार इंस्टॉल करने के लिए [आधिकारिक रिलीज़ v1.7.8](https://github.com/HMG-AI/HMG-public/releases/tag/v1.7.8) से अपने सिस्टम की स्क्रिप्ट किसी खाली फ़ोल्डर में डाउनलोड करें। चलाने से पहले स्क्रिप्ट पढ़ें। अगर आप अपना कस्टम संस्करण इस्तेमाल कर रहे हैं, तो पहले जाँचें कि सार्वजनिक संस्करण से आपके बदलाव मिट तो नहीं जाएँगे।
+[HMG CLI v1.8.2-rc.3](https://github.com/HMG-AI/HMG-public/releases/tag/v1.8.2-rc.3) · Linux x86_64 · macOS ARM64 · Windows x86_64
+
+CLI का नवीनतम रिलीज़ कैंडिडेट खाली डेटाबेस के साथ नए फ़ोल्डर में ही इंस्टॉल करें। इस पर आधिकारिक रिलीज़ के हस्ताक्षर नहीं हैं। अपग्रेड और डेटा माइग्रेशन का समर्थन नहीं है।
 
 ### macOS / Linux
 
 ```bash
-HMG_RELEASE_BASE_URL=https://github.com/HMG-AI/HMG-public/releases/download/v1.7.8 sh ./install.sh v1.7.8
+(
+  set -eu
+  f=$(mktemp)
+  trap 'rm -f "$f"' EXIT
+  curl -qfsSL --proto '=https' -o "$f" https://raw.githubusercontent.com/HMG-AI/HMG-public/5b5757a5a1ada2861f82cfc9188e4f9bb327982a/scripts/install.sh
+  if command -v sha256sum >/dev/null; then sum=$(sha256sum <"$f"); else sum=$(shasum -a 256 <"$f"); fi
+  [ "${sum%% *}" = d6717f7111a4c2b6deeb6bd88f517461d400a1ab4a781dc8637f00d921724c22 ] || exit 1
+  sh "$f"
+)
 ```
 
 ### Windows PowerShell
 
 ```powershell
-powershell.exe -NoProfile -Command {
-    $env:HMG_RELEASE_BASE_URL = 'https://github.com/HMG-AI/HMG-public/releases/download/v1.7.8'
-    .\install.ps1
+& {
+    $ErrorActionPreference = 'Stop'
+    $f = Join-Path ([IO.Path]::GetTempPath()) ("hmg-" + [guid]::NewGuid() + ".ps1")
+    try {
+        Invoke-WebRequest -UseBasicParsing -Uri 'https://raw.githubusercontent.com/HMG-AI/HMG-public/5b5757a5a1ada2861f82cfc9188e4f9bb327982a/scripts/install.ps1' -OutFile $f
+        if ((Get-FileHash -LiteralPath $f -Algorithm SHA256).Hash -ne '8e565c1524dcba04dc5c129f422ce496272eac0941ae9278a70b75fe552fa864') { throw 'SHA-256 mismatch' }
+        & $f
+    } finally {
+        if (Test-Path -LiteralPath $f) { Remove-Item -LiteralPath $f }
+    }
 }
 ```
 
 ## इंस्टॉलेशन जाँचें
 
-इंस्टॉलर रनटाइम तैयार करता है और बैकग्राउंड सेवा शुरू करता है। Windows में अगर कोई चरण बाद के लिए टला है तो उसके पूरा होने तक प्रतीक्षा करें। फिर नया टर्मिनल खोलें।
+पुष्टि करें कि संस्करण `1.8.2-rc.3` है। आगे के उदाहरणों में `hmg` की जगह अपने प्लेटफ़ॉर्म के लिए नीचे दिया गया अलग परिवेश का लॉन्चर इस्तेमाल करें।
+
+**macOS / Linux**
 
 ```bash
-hmg version
-hmg doctor
-hmg daemon status
+"$HOME/HMG-1.8.2-rc.3/hmg" version
 ```
 
-अगर सेटअप अधूरा रह गया है तो `hmg setup --dry-run` से प्रस्तावित बदलाव देखें। सुधार की ज़रूरत होने पर ही `hmg setup` चलाएँ और दोबारा जाँचें।
+**Windows PowerShell**
 
-[समस्या निवारण](troubleshooting.md#install-failure)
+```powershell
+& "$env:USERPROFILE\HMG-1.8.2-rc.3\hmg.ps1" version
+```
 
 ## एजेंट जोड़ें
 
@@ -64,7 +83,8 @@ hmg recall "निर्यात के लिए कौन सा फ़ॉर
 
 ## खाता और रखरखाव
 
-बुनियादी सुविधाओं के लिए लॉगिन ज़रूरी नहीं है। `hmg login` खाते की ऑनलाइन जाँच करता है। `hmg update` सार्वजनिक संस्करण में अपडेट शुरू करता है। पहले डेटा का बैकअप लें। प्रोग्राम हटाने के लिए उसका इंस्टॉलेशन फ़ोल्डर और `PATH` से उसकी एंट्री हटाएँ। अलग रखा गया स्थानीय डेटा बना रहेगा।
+- बुनियादी सुविधाओं के लिए लॉगिन ज़रूरी नहीं है। `hmg login` खाते की ऑनलाइन जाँच करता है।
+- पुराने परिवेश में लौटने के लिए इस लॉन्चर का इस्तेमाल बंद करें। डेटाबेस इंस्टॉलेशन फ़ोल्डर में है, इसलिए वह फ़ोल्डर न मिटाएँ।
 
 ---
 

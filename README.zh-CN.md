@@ -5,7 +5,7 @@
 </p>
 
 <p align="center">
-  <a href="README.md">English</a> · <a href="https://hmg2ai.com/">官网</a> · <a href="https://hmg2ai.com/playground">在线体验</a> · <a href="https://github.com/HMG-AI/HMG-public/releases/tag/v1.7.8">稳定版 v1.7.8</a> · <a href="https://docs.hmg2ai.com/">开发文档</a> · <a href="docs/README.md">多语言文档</a>
+  <a href="README.md">English</a> · <a href="https://hmg2ai.com/">官网</a> · <a href="https://hmg2ai.com/playground">在线体验</a> · <a href="docs/zh-CN/quick-start.md#安装-hmg">一键安装</a> · <a href="https://docs.hmg2ai.com/">开发文档</a> · <a href="docs/README.md">多语言文档</a>
 </p>
 
 <p align="center">
@@ -14,7 +14,7 @@
 </p>
 
 <p align="center">
-  请使用新目录和空数据库，不支持覆盖升级或迁移旧库。 <a href="https://github.com/HMG-AI/HMG-public/releases/tag/v1.8.2-rc.3">发行说明与 SHA-256</a>
+  <a href="docs/zh-CN/quick-start.md#安装-hmg"><strong>一键安装</strong></a> · 请使用新目录和空数据库，不支持覆盖升级或迁移旧库。 <a href="https://github.com/HMG-AI/HMG-public/releases/tag/v1.8.2-rc.3">发行说明与 SHA-256</a>
 </p>
 
 # 会话结束，工作接着走
@@ -42,30 +42,25 @@ HMG（Holographic Memory Graph）按项目和 Git 分支保存决定、纠正记
 
 ## 快速上手
 
-建议在练习项目中完成首次演练。已经使用定制版本的用户，请先核对目标版本并备份记忆库与配置，避免公开安装器覆盖现有程序。
+**1. 全新安装 [HMG CLI v1.8.2-rc.3](docs/zh-CN/quick-start.md#安装-hmg)。** 复制适合本机的整段命令即可完成下载、SHA-256 校验和空库初始化。仅支持 Windows x86_64、Linux x86_64 和 macOS ARM64。此候选版未提供正式发行签名，不支持覆盖升级或迁移旧库。
 
-**1. 安装稳定版 CLI。** 从[稳定版 v1.7.8](https://github.com/HMG-AI/HMG-public/releases/tag/v1.7.8) 下载适合本机的脚本，审阅后按[安装指南](docs/zh-CN/quick-start.md#安装-hmg)中的命令指定版本。上方的候选版请直接下载压缩包。
+**2. 核对版本。** 安装器保留原有 PATH 和配置。请使用新目录里的启动器，确认输出包含 `1.8.2-rc.3-community (build b351b136)`。
 
-[macOS / Linux（install.sh）](https://github.com/HMG-AI/HMG-public/releases/download/v1.7.8/install.sh) · [Windows PowerShell（install.ps1）](https://github.com/HMG-AI/HMG-public/releases/download/v1.7.8/install.ps1)
+**3. 预览接入。** 在练习项目中执行下方第二条命令。查看拟改动的配置后再决定是否接入。其他客户端请参考[接入指南](docs/zh-CN/integration.md)。
 
-如需手动下载稳定版，请按系统和处理器架构选择 CLI 压缩包，再用同一发行版的 `SHA256SUMS.txt` 核对压缩包摘要。安装脚本的摘要需另看发布资产。
-
-**2. 检查运行状态。** 安装完成后，另开终端进入项目目录。
+**macOS / Linux**
 
 ```sh
-hmg version
-hmg doctor
-hmg daemon status
-git branch --show-current
+"$HOME/HMG-1.8.2-rc.3/hmg" version
+"$HOME/HMG-1.8.2-rc.3/hmg" init --agent codex --dry-run
 ```
 
-**3. 预览接入。** 以 Codex 为例，先检查拟修改的配置和生效范围。
+**Windows PowerShell**
 
-```sh
-hmg init --agent codex --dry-run
+```powershell
+& "$env:USERPROFILE\HMG-1.8.2-rc.3\hmg.ps1" version
+& "$env:USERPROFILE\HMG-1.8.2-rc.3\hmg.ps1" init --agent codex --dry-run
 ```
-
-确认后运行 `hmg init --agent codex`，然后重新打开宿主。其他客户端见[接入指南](docs/zh-CN/integration.md)。服务未就绪时先看[故障排查](docs/zh-CN/troubleshooting.md)。
 
 **4. 验证接续。** 在测试库中[纠正一次决定并打开新会话](examples/continuity.zh-CN.md)。检查新格式、原编码和未完成事项。结果为空或分支不符时，先核查范围。
 
