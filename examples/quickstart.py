@@ -1,63 +1,78 @@
-"""Quickstart example: HMG Python SDK.
+"""Replace a decision in a disposable HMG store. Run with HTTP_URL TENANT_ID."""
 
-Demonstrates basic memorize, recall, correct, and govern operations.
-Run against a local HMG daemon:
-    hmg daemon start
-    python quickstart.py
-"""
+import sys
+from dataclasses import asdict
 
-from hmg import (
-    HMGClient,
-    coding_agent_scope,
-    GovernanceAction,
-)
-
-client = HMGClient(base_url="http://localhost:8080")
+from hmg import CorrectResponse, HMGClient, MemoryContext, MemorizeResponse, ScopeRef
 
 
-def main() -> None:
-    # Define scope for a coding agent session
-    scope = coding_agent_scope("my-tenant", "platform", "my-repo", "main")
+def check_receipt(receipt: MemorizeResponse | CorrectResponse) -> None:
+    if (
+        receipt.effect not in (None, "applied")
+        or receipt.commit_outcome not in (None, "durable")
+        or receipt.reconciliation_required
+    ):
+        raise RuntimeError("Check the mutation receipt before continuing.")
 
-    # --- Memorize ---
-    resp = client.memorize(
-        content="We chose PostgreSQL for the main database because of JSON support",
-        source="agent",
-        domain_pack_id="software-engineering",
+    # Older servers omit durability. For immediate readback, require all reported stages.
+    # The SDK can return the nested receipt as a dataclass or a dict.
+    state = asdict(receipt)["durability"]
+    if state is not None and (
+        state.get("runtime_accepted") is not True
+        or state.get("indexed") is not True
+        or state.get("wal_committed") is not True
+        or state.get("warm_store_committed") is not True
+        or state.get("checkpointed") is not True
+        or state.get("persisted_atom_count", 0) < 1
+        or state.get("durability_error")
+    ):
+        raise RuntimeError("Incomplete durability receipt. Inspect the store before retrying.")
+
+
+def main(url: str, tenant: str) -> None:
+    client = HMGClient(base_url=url)
+    context = MemoryContext(
+        scope=ScopeRef.coding_agent(tenant, "demo", "reports", "feature/export")
     )
-    print(f"Memorized {len(resp.added_atoms)} atom(s): {resp.added_atoms}")
-    atom_id = resp.added_atoms[0]
 
-    # --- Recall ---
-    result = client.recall(
-        query="database choice",
-        domain_pack_id="software-engineering",
+    saved = client.memorize(
+        content="Export reports as CSV using UTF-8.",
+        source="quickstart",
+        context=context,
     )
-    print(f"\nRecall: {len(result.atoms)} atom(s)")
+    if saved.error:
+        raise RuntimeError(saved.error)
+    check_receipt(saved)
+    # Only correct the record created by this run.
+    if len(saved.added_atoms) != 1 or not saved.added_atoms[0].strip():
+        raise RuntimeError("Expected one new record ID.")
+
+    replacement = "Export reports as JSON Lines using UTF-8."
+    updated = client.correct(
+        target_atom=saved.added_atoms[0],
+        action="replace",
+        reason="The importer now reads one JSON object per line.",
+        new_content=replacement,
+        context=context,
+    )
+    if updated.success is not True:
+        raise RuntimeError(f"Correction failed. {updated.message}")
+    check_receipt(updated)
+    new_id = updated.replacement_atom
+    if not new_id or not new_id.strip() or new_id == saved.added_atoms[0]:
+        raise RuntimeError("Expected a distinct replacement ID.")
+
+    result = client.recall(query="How should we export reports?", context=context)
+    if result.error:
+        raise RuntimeError(result.error)
     for atom in result.atoms:
-        print(f"  [{atom.score:.2f}] {atom.text}")
-
-    # --- Correct ---
-    correction = client.correct(
-        target_atom=atom_id,
-        action="confirm_actual",
-        reason="Verified in architecture review meeting 2026-05-24",
-    )
-    print(f"\nCorrected: success={correction.success}")
-
-    # --- Govern (derive lesson) ---
-    lesson = client.govern(
-        target_atom=atom_id,
-        action="derive_lesson",
-        reason="Contains infrastructure decision worth preserving",
-        lesson_content="PostgreSQL chosen for JSON support in main database",
-    )
-    print(f"Governed: success={lesson.success}, lesson_atom={lesson.lesson_atom}")
-
-    # --- Stats ---
-    stats = client.stats()
-    print(f"\nStats: {stats.atom_count} atoms, {stats.edge_count} edges")
+        if atom.id == new_id and atom.text == replacement:
+            print(atom.id, atom.text)
+            return
+    raise RuntimeError("Could not verify the replacement in this scope.")
 
 
 if __name__ == "__main__":
-    main()
+    if len(sys.argv) != 3 or not all(arg.strip() for arg in sys.argv[1:]):
+        raise SystemExit("Usage: python quickstart.py HTTP_URL TENANT_ID")
+    main(sys.argv[1], sys.argv[2])

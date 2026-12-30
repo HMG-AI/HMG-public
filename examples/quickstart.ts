@@ -1,64 +1,82 @@
-/**
- * Quickstart example: HMG TypeScript SDK.
- *
- * Demonstrates basic memorize, recall, correct, and govern operations.
- * Run against a local HMG daemon:
- *     hmg daemon start
- *     npx ts-node quickstart.ts
- */
+/** Replace a decision in a disposable HMG store. Run with HTTP_URL TENANT_ID. */
 
 import {
   HMGClient,
   codingAgentScope,
-  type CorrectAction,
-  type GovernanceAction,
+  type CorrectResponse,
+  type MemorizeResponse,
 } from "../sdk-ts/src/index";
 
-const client = new HMGClient({ baseUrl: "http://localhost:8080" });
+declare const process: { argv: string[]; exitCode: number };
 
-async function main(): Promise<void> {
-  // Define scope for a coding agent session
-  const scope = codingAgentScope("my-tenant", "platform", "my-repo", "main");
-
-  // --- Memorize ---
-  const memResp = await client.memorize({
-    content: "We chose PostgreSQL for the main database because of JSON support",
-    source: "agent",
-    domain_pack_id: "software-engineering",
-  });
-  console.log(`Memorized ${memResp.added_atoms.length} atom(s): ${memResp.added_atoms}`);
-  const atomId = memResp.added_atoms[0];
-
-  // --- Recall ---
-  const result = await client.recall({
-    query: "database choice",
-    domain_pack_id: "software-engineering",
-  });
-  console.log(`\nRecall: ${result.atoms.length} atom(s)`);
-  for (const atom of result.atoms) {
-    console.log(`  [${atom.score?.toFixed(2)}] ${atom.text}`);
+function checkReceipt(receipt: MemorizeResponse | CorrectResponse): void {
+  if (
+    (receipt.effect != null && receipt.effect !== "applied") ||
+    (receipt.commit_outcome != null && receipt.commit_outcome !== "durable") ||
+    receipt.reconciliation_required
+  ) {
+    throw new Error("Check the mutation receipt before continuing.");
   }
 
-  // --- Correct ---
-  const correction = await client.correct({
-    target_atom: atomId,
-    action: "confirm_actual",
-    reason: "Verified in architecture review meeting 2026-05-24",
-  });
-  console.log(`\nCorrected: success=${correction.success}`);
-
-  // --- Govern (derive lesson) ---
-  const lesson = await client.govern({
-    target_atom: atomId,
-    action: "derive_lesson",
-    reason: "Contains infrastructure decision worth preserving",
-    lesson_content: "PostgreSQL chosen for JSON support in main database",
-  });
-  console.log(`Governed: success=${lesson.success}, lesson_atom=${lesson.lesson_atom}`);
-
-  // --- Stats ---
-  const stats = await client.stats();
-  console.log(`\nStats: ${stats.atom_count} atoms, ${stats.edge_count} edges`);
+  // Older servers omit durability. For immediate readback, require all reported stages.
+  const state = receipt.durability;
+  if (state != null && (
+    state.runtime_accepted !== true ||
+    state.indexed !== true ||
+    state.wal_committed !== true ||
+    state.warm_store_committed !== true ||
+    state.checkpointed !== true ||
+    !(state.persisted_atom_count >= 1) ||
+    state.durability_error
+  )) {
+    throw new Error("Incomplete durability receipt. Inspect the store before retrying.");
+  }
 }
 
-main().catch(console.error);
+async function main(url: string, tenant: string): Promise<void> {
+  if (!url?.trim() || !tenant?.trim() || process.argv.length !== 4) {
+    throw new Error("Usage: node quickstart.js HTTP_URL TENANT_ID");
+  }
+  const client = new HMGClient({ baseUrl: url });
+  const context = {
+    scope: codingAgentScope(tenant, "demo", "reports", "feature/export"),
+  };
+
+  const saved = await client.memorize({
+    content: "Export reports as CSV using UTF-8.",
+    source: "quickstart",
+    context,
+  });
+  if (saved.error) throw new Error(saved.error);
+  checkReceipt(saved);
+  // Only correct the record created by this run.
+  if (saved.added_atoms?.length !== 1 || !saved.added_atoms[0]?.trim()) {
+    throw new Error("Expected one new record ID.");
+  }
+
+  const replacement = "Export reports as JSON Lines using UTF-8.";
+  const updated = await client.correct({
+    target_atom: saved.added_atoms[0],
+    action: "replace",
+    reason: "The importer now reads one JSON object per line.",
+    new_content: replacement,
+    context,
+  });
+  if (updated.success !== true) throw new Error(`Correction failed. ${updated.message}`);
+  checkReceipt(updated);
+  const newId = updated.replacement_atom;
+  if (!newId?.trim() || newId === saved.added_atoms[0]) {
+    throw new Error("Expected a distinct replacement ID.");
+  }
+
+  const result = await client.recall({ query: "How should we export reports?", context });
+  if (result.error) throw new Error(result.error);
+  const match = result.atoms.find((atom) => atom.id === newId && atom.text === replacement);
+  if (!match) throw new Error("Could not verify the replacement in this scope.");
+  console.log(match.id, match.text);
+}
+
+main(process.argv[2], process.argv[3]).catch((err) => {
+  console.error(err);
+  process.exitCode = 1;
+});
